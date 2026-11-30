@@ -179,11 +179,23 @@
           if (fio.y && (y < fio.y[0] || y > fio.y[1])) continue;
           const ia = y * W + fx0 - 3, ib = y * W + fx1 + 3;
           const ok = m[ia] && m[ib];
+          // Copia a textura real das laterais como espelho (metade esquerda espelha a esquerda,
+          // metade direita espelha a direita), em vez de esticar uma cor só: sem faixa lisa
+          const meio = (fx0 + fx1) / 2;
           for (let x = fx0; x <= fx1; x++) {
             const i = y * W + x; if (!m[i]) continue;
             if (!ok) { m[i] = 0; continue; }
-            const t2 = (x - fx0 + 3) / (fx1 - fx0 + 6);
-            for (let q = 0; q < 3; q++) corArr[i * 3 + q] = corArr[ia * 3 + q] * (1 - t2) + corArr[ib * 3 + q] * t2 + (Math.random() - 0.5) * 6;
+            let sx = x < meio ? fx0 - 1 - (x - fx0) : fx1 + 1 + (fx1 - x);
+            let si = y * W + sx;
+            if (!m[si]) { sx = x < meio ? fx1 + 1 + (x - fx0) : fx0 - 1 - (fx1 - x); si = y * W + sx; }
+            if (!m[si]) { m[i] = 0; continue; }
+            for (let q = 0; q < 3; q++) corArr[i * 3 + q] = corArr[si * 3 + q];
+          }
+          // Costura suave no meio (2 px) para não aparecer a linha do espelho
+          const xm = Math.round(meio);
+          for (let x = xm - 1; x <= xm + 1; x++) {
+            const i = y * W + x, a = i - 2, b = i + 2;
+            if (m[i] && m[a] && m[b]) for (let q = 0; q < 3; q++) corArr[i * 3 + q] = (corArr[a * 3 + q] + corArr[b * 3 + q] + corArr[i * 3 + q]) / 3;
           }
         }
       }
@@ -218,7 +230,12 @@
     const res = [];
     for (const o of saidas) {
       let st = '';
-      if (salvar) { const blob = await new Promise((ok) => o.cv.toBlob(ok, 'image/png')); st = ' ' + (await fetch('/__salvar?nome=' + o.nome, { method: 'POST', body: blob })).status; }
+      if (salvar) {
+        // .webp (o que o site usa) ou .png, conforme o nome
+        const webp = /.webp$/.test(o.nome);
+        const blob = await new Promise((ok) => o.cv.toBlob(ok, webp ? 'image/webp' : 'image/png', webp ? 0.86 : undefined));
+        st = ' ' + (await fetch('/__salvar?nome=' + o.nome, { method: 'POST', body: blob })).status;
+      }
       res.push(`${o.nome} ${o.ow}x${o.oh} @${o.x},${o.y}${st}`);
     }
     window.__ultimas = saidas;

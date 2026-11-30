@@ -8,3 +8,10 @@ PROMPTS-INGREDIENTES.md
 # Imagens originais das camadas (o site usa as versões .webp, bem mais leves)
 assets/img/ingredientes/*.png
 assets/img/ingredientes/gerados/
+
+# Fotos originais (o site usa as versões .webp); as fotos novas enviadas pelo painel (loja-*) continuam
+assets/img/produtos/*.jpg
+assets/img/produtos/*.png
+!assets/img/produtos/loja-*.jpg
+assets/img/preparo/*.jpg
+assets/img/marca/capa.png

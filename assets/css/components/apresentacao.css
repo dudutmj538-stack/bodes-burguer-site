@@ -84,7 +84,7 @@
 .rx-esteira i { position: absolute; left: -1px; width: 3px; height: 18%; border-radius: 2px; background: linear-gradient(transparent, var(--amarelo), transparent); animation: esteira 3.2s var(--ease-suave) infinite; opacity: 0.8; }
 @keyframes esteira { from { top: -10%; } to { top: 100%; } }
 
-.rx-camada { position: absolute; left: 0; right: 0; transition: opacity var(--dur-media), filter var(--dur-media); }
+.rx-camada { position: absolute; left: 0; right: 0; transition: opacity var(--dur-media); }
 .rx-camada__foto {
   position: absolute; inset: 0; overflow: hidden;
   /* Bordas laterais suaves para tirar o foco do fundo da foto */
@@ -98,7 +98,8 @@
   filter: drop-shadow(0 calc(var(--sombra) * 14px) calc(var(--sombra) * 16px) rgba(0, 0, 0, 0.65));
 }
 .rx-camada__foto img { position: absolute; max-width: none; height: auto; user-select: none; pointer-events: none; }
-.rx-palco.tem-foco .rx-camada:not(.is-foco) { opacity: 0.28; filter: saturate(0.4); }
+/* Destaque do ingrediente tocado: só transparência (filtro aqui quebrava a imagem no iPhone) */
+.rx-palco.tem-foco .rx-camada:not(.is-foco) { opacity: 0.3; }
 .rx-camada.is-foco { z-index: 2; }
 
 /* Marcadores com seta */
@@ -145,15 +146,27 @@
   .rx-marcador__linha { display: none; }
   .rx-marcador__ponto { width: 26px; height: 26px; left: -13px; top: -13px; }
   /* Sem espaço ao lado do lanche: o nome vira uma etiqueta presa ao número, por cima da camada */
+  /* Nome longo quebra em até 2 linhas e nunca passa da largura da tela */
   .rx-marcador__rotulo {
-    top: -13px; height: 26px; display: flex; align-items: center;
-    max-width: min(62vw, 240px); padding: 0 12px;
-    border-radius: var(--raio-pilula);
-    background: rgba(12, 16, 23, 0.86); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(242, 197, 17, 0.35);
-    font-family: var(--fonte-texto); font-size: 0.74rem; font-weight: 600; text-shadow: none;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    top: 0; transform: translateY(-50%); min-height: 26px; display: flex; align-items: center;
+    width: max-content; max-width: min(52vw, 220px); padding: 5px 12px;
+    border-radius: 14px;
+    background: rgba(12, 16, 23, 0.88); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(242, 197, 17, 0.35);
+    font-family: var(--fonte-texto); font-size: 0.72rem; font-weight: 600; line-height: 1.2; text-shadow: none;
+    white-space: normal;
   }
   .rx-marcador__rotulo b { display: none; } /* o número já está no círculo */
   .rx-marcador--esq .rx-marcador__rotulo { right: auto !important; left: 18px; text-align: left; }
   .rx-marcador--dir .rx-marcador__rotulo { left: auto !important; right: 18px; }
+}
+
+/* Celular e tablet: sombra das camadas sem "filter" (o Safari do iPhone quebrava a imagem em
+   pedaços com filter + animação). A sombra vira um reflexo escuro desenhado por baixo. */
+@media (max-width: 959px) {
+  .rx-camada__img, .rx-camada__foto, .destaque__camadas .rx-camada__img { filter: none !important; }
+  .rx-camada--pilha::after {
+    content: ''; position: absolute; left: 18%; right: 18%; bottom: -6px; height: 14px; z-index: -1;
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+    pointer-events: none;
+  }
 }

@@ -87,10 +87,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .preco small { font-size: 0.6em; font-weight: 600; margin-right: 0.15em; }
 
 /* Selos */
+/* Altura vem do padding com line-height 1: o texto fica centrado no redondo em qualquer
+   aparelho (com altura fixa, o iPhone desenhava a letra fora do lugar). O padding à direita
+   é menor porque o espaçamento entre letras deixa uma sobra depois da última. */
 .selo {
-  display: inline-flex; align-items: center; height: 24px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 24px; padding: 6px calc(10px - 0.12em) 5px 10px;
   border-radius: var(--raio-pilula);
-  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 0.68rem; font-weight: 600; line-height: 1; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
   background: var(--amarelo); color: var(--tinta);
 }
 .selo--vermelho { background: var(--vermelho); color: var(--creme); }
