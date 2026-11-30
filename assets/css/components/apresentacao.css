@@ -1,0 +1,159 @@
+/* ==========================================================
+   Apresentação "por dentro do lanche"
+   ========================================================== */
+.raiox {
+  position: fixed; inset: 0; z-index: 180;
+  background: var(--fundo);
+  opacity: 0; visibility: hidden;
+  transition: opacity 500ms var(--ease-saida), visibility 0s 500ms;
+}
+.raiox.is-aberto { opacity: 1; visibility: visible; transition: opacity 500ms var(--ease-saida), visibility 0s; }
+
+/* Fundo de estúdio: luz quente por trás, vinheta e linhas finas */
+.raiox__fundo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.raiox__fundo::before {
+  content: ''; position: absolute; left: 62%; top: 50%; width: 110vmin; height: 110vmin;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(242, 197, 17, 0.2), rgba(210, 66, 46, 0.07) 40%, transparent 68%);
+}
+.raiox__fundo::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 62% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(var(--linha) 1px, transparent 1px) 0 0 / 100% 72px;
+  opacity: 0.9;
+}
+
+.raiox__fechar { position: absolute; top: var(--e-5); right: var(--e-5); z-index: 5; background: rgba(12, 16, 23, 0.6); }
+
+.raiox__rolagem { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.raiox__grade {
+  min-height: 100%;
+  display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 4vh, 3rem) var(--margem);
+  max-width: 1500px; margin: 0 auto;
+}
+
+/* ----- Informações ----- */
+.raiox__info { align-self: center; display: grid; gap: var(--e-4); align-content: center; position: relative; z-index: 2; }
+.raiox__selos { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+.raiox__selos:empty { display: none; }
+.raiox__nome { font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem); line-height: 0.9; text-transform: uppercase; letter-spacing: -0.035em; }
+.raiox__preco { font-size: 2.25rem; line-height: 1; }
+.raiox__preco small { color: var(--amarelo); }
+.raiox__descricao { font-size: var(--t-sm); color: color-mix(in srgb, var(--creme) 72%, transparent); }
+
+.raiox__subtitulo { margin-top: var(--e-2); font-family: var(--fonte-texto); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--amarelo); }
+.raiox__lista { display: grid; gap: 2px; }
+.rx-item {
+  width: 100%; display: flex; align-items: center; gap: var(--e-3);
+  padding: 9px var(--e-3); border-radius: var(--raio-sm);
+  text-align: left; font-size: var(--t-sm); font-weight: 500;
+  transition: background var(--dur-rapida), color var(--dur-rapida);
+}
+.rx-item span { font-size: var(--t-xs); font-weight: 600; color: var(--cinza); font-variant-numeric: tabular-nums; min-width: 1.6em; }
+.rx-item:hover { background: var(--fundo-3); }
+.rx-item.is-ativo { background: var(--amarelo); color: var(--tinta); }
+.rx-item.is-ativo span { color: var(--tinta); }
+
+.raiox__extra { font-size: var(--t-xs); color: var(--cinza); display: grid; gap: 4px; }
+.raiox__extra b { color: var(--creme); font-weight: 600; }
+.rx-link { text-decoration: underline; text-underline-offset: 3px; color: var(--creme); font-size: inherit; }
+.rx-link.is-ativo { color: var(--amarelo); }
+
+.raiox__detalhe {
+  padding: var(--e-4); border-radius: var(--raio-md);
+  background: var(--fundo-3); border-left: 3px solid var(--amarelo);
+  font-size: var(--t-sm); color: color-mix(in srgb, var(--creme) 80%, transparent);
+  animation: surgir-detalhe 400ms var(--ease-saida);
+}
+@keyframes surgir-detalhe { from { opacity: 0; transform: translateY(6px); } }
+.rx-detalhe__nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.2rem; color: var(--creme); margin-bottom: 4px; }
+
+.raiox__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+.raiox__acoes .botao { min-height: 46px; padding: 0 var(--e-5); font-size: var(--t-xs); }
+.raiox__acoes .botao--largo { flex-basis: 100%; min-height: 54px; font-size: var(--t-sm); }
+
+/* ----- Palco ----- */
+.raiox__palco-wrap { position: relative; display: grid; place-items: center; min-height: 0; height: calc(100vh - 2 * clamp(1.5rem, 4vh, 3rem)); }
+.rx-palco { --sombra: 0.8; position: relative; }
+
+/* Esteira: eixo vertical com luz correndo, atrás das camadas */
+.rx-esteira { position: absolute; left: 50%; top: -6%; bottom: -6%; width: 1px; background: linear-gradient(transparent, var(--linha-forte) 15%, var(--linha-forte) 85%, transparent); }
+.rx-esteira i { position: absolute; left: -1px; width: 3px; height: 18%; border-radius: 2px; background: linear-gradient(transparent, var(--amarelo), transparent); animation: esteira 3.2s var(--ease-suave) infinite; opacity: 0.8; }
+@keyframes esteira { from { top: -10%; } to { top: 100%; } }
+
+.rx-camada { position: absolute; left: 0; right: 0; transition: opacity var(--dur-media), filter var(--dur-media); }
+.rx-camada__foto {
+  position: absolute; inset: 0; overflow: hidden;
+  /* Bordas laterais suaves para tirar o foco do fundo da foto */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  filter: drop-shadow(0 calc(var(--sombra) * 18px) calc(var(--sombra) * 18px) rgba(0, 0, 0, 0.7));
+}
+/* Modo pilha: imagem própria do ingrediente, com sombra suave quando separada */
+.rx-camada__img {
+  position: absolute; top: 0; max-width: none; user-select: none; pointer-events: none;
+  filter: drop-shadow(0 calc(var(--sombra) * 14px) calc(var(--sombra) * 16px) rgba(0, 0, 0, 0.65));
+}
+.rx-camada__foto img { position: absolute; max-width: none; height: auto; user-select: none; pointer-events: none; }
+.rx-palco.tem-foco .rx-camada:not(.is-foco) { opacity: 0.28; filter: saturate(0.4); }
+.rx-camada.is-foco { z-index: 2; }
+
+/* Marcadores com seta */
+.rx-marcador { position: absolute; z-index: 3; width: 0; height: 0; }
+.rx-marcador__ponto {
+  position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--amarelo); color: var(--tinta);
+  font-size: 0.72rem; font-weight: 700;
+  box-shadow: 0 0 0 4px rgba(242, 197, 17, 0.25), 0 6px 16px rgba(0, 0, 0, 0.6);
+  transition: transform var(--dur-rapida), box-shadow var(--dur-rapida);
+}
+.rx-marcador:hover .rx-marcador__ponto, .rx-marcador.is-ativo .rx-marcador__ponto { transform: scale(1.15); box-shadow: 0 0 0 7px rgba(242, 197, 17, 0.3), 0 6px 16px rgba(0, 0, 0, 0.6); }
+.rx-marcador__linha {
+  position: absolute; top: 0; height: 1px;
+  background: linear-gradient(90deg, var(--amarelo), rgba(242, 197, 17, 0.5));
+}
+.rx-marcador--esq .rx-marcador__linha { right: 0; transform-origin: right; }
+.rx-marcador--dir .rx-marcador__linha { left: 0; transform-origin: left; }
+/* Ponta da seta na extremidade do texto */
+.rx-marcador--esq .rx-marcador__linha::before, .rx-marcador--dir .rx-marcador__linha::after {
+  content: ''; position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--amarelo);
+}
+.rx-marcador--esq .rx-marcador__linha::before { left: -3px; }
+.rx-marcador--dir .rx-marcador__linha::after { right: -3px; }
+
+.rx-marcador__rotulo {
+  position: absolute; top: -0.75em; width: max-content; max-width: calc(var(--rotulo) - 14px);
+  display: grid; gap: 1px;
+  font-family: var(--fonte-titulo); font-weight: 700; font-size: 1rem; line-height: 1.1; color: var(--creme);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+.rx-marcador__rotulo b { font-family: var(--fonte-texto); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; color: var(--amarelo); }
+.rx-marcador--esq .rx-marcador__rotulo { text-align: right; }
+.rx-marcador.is-ativo .rx-marcador__rotulo { color: var(--amarelo); }
+
+
+/* ----- Celular e tablet ----- */
+@media (max-width: 899px) {
+  .raiox__grade { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--e-8) + var(--e-2)); gap: var(--e-5); }
+  .raiox__palco-wrap { order: -1; height: auto; padding-block: var(--e-5); }
+  .raiox__info { align-self: start; padding-bottom: var(--e-7); }
+  .raiox__fundo::before { left: 50%; top: 30%; }
+  .rx-marcador__linha { display: none; }
+  .rx-marcador__ponto { width: 26px; height: 26px; left: -13px; top: -13px; }
+  /* Sem espaço ao lado do lanche: o nome vira uma etiqueta presa ao número, por cima da camada */
+  .rx-marcador__rotulo {
+    top: -13px; height: 26px; display: flex; align-items: center;
+    max-width: min(62vw, 240px); padding: 0 12px;
+    border-radius: var(--raio-pilula);
+    background: rgba(12, 16, 23, 0.86); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(242, 197, 17, 0.35);
+    font-family: var(--fonte-texto); font-size: 0.74rem; font-weight: 600; text-shadow: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rx-marcador__rotulo b { display: none; } /* o número já está no círculo */
+  .rx-marcador--esq .rx-marcador__rotulo { right: auto !important; left: 18px; text-align: left; }
+  .rx-marcador--dir .rx-marcador__rotulo { left: auto !important; right: 18px; }
+}

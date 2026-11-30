@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Ferramenta interna: mostra fotos de produtos com grade de 5% para medir as camadas. -->
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#111;color:#fff;font:12px sans-serif;display:flex;gap:10px;padding:6px;flex-wrap:wrap}
+.c{position:relative;width:380px;height:380px}
+.c img{width:100%;height:100%;display:block}
+.l{position:absolute;left:0;right:0;height:1px;background:rgba(0,255,255,.55)}
+.l.f{background:rgba(255,0,255,.9)}
+.l span{position:absolute;left:2px;top:-7px;font-size:10px;background:#000;padding:0 2px}
+.v{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,0,.35)}
+.v span{position:absolute;top:0;left:2px;font-size:9px;background:#000}
+h4{margin:0 0 2px}
+</style></head><body>
+<script>
+const q=new URLSearchParams(location.search); const ids=(q.get('ids')||'').split(','); if(q.get('tam')) document.head.insertAdjacentHTML('beforeend','<style>.c{width:'+q.get('tam')+'px;height:'+q.get('tam')+'px}</style>');
+ids.forEach(id=>{const w=document.createElement('div');w.innerHTML='<h4>'+id+'</h4>';const c=document.createElement('div');c.className='c';c.innerHTML='<img src="../assets/img/produtos/'+id+'.jpg">';
+for(let i=5;i<100;i+=5){const l=document.createElement('div');l.className='l'+(i%10?'':' f');l.style.top=i+'%';l.innerHTML='<span>'+i+'</span>';c.appendChild(l);}
+for(let i=10;i<100;i+=10){const v=document.createElement('div');v.className='v';v.style.left=i+'%';v.innerHTML='<span>'+i+'</span>';c.appendChild(v);}
+w.appendChild(c);document.body.appendChild(w);});
+</script></body></html>

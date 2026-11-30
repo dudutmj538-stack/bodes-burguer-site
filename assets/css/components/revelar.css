@@ -1,0 +1,37 @@
+/* ==========================================================
+   Animações de entrada durante a rolagem.
+   Uso: data-revelar="subir|surgir|esquerda|direita|escala"
+   Atraso opcional: data-atraso="1..6" (passos de 80ms)
+   Só se aplicam quando o JavaScript está ativo (classe .js no <html>).
+   ========================================================== */
+.js [data-revelar] {
+  opacity: 0;
+  transition: opacity var(--dur-lenta) var(--ease-saida), transform var(--dur-lenta) var(--ease-saida);
+  will-change: opacity, transform;
+}
+.js [data-revelar='subir'] { transform: translateY(40px); }
+.js [data-revelar='esquerda'] { transform: translateX(-48px); }
+.js [data-revelar='direita'] { transform: translateX(48px); }
+.js [data-revelar='escala'] { transform: scale(0.94); }
+
+.js [data-revelar].is-visivel { opacity: 1; transform: none; will-change: auto; }
+
+[data-atraso='1'] { transition-delay: 80ms !important; }
+[data-atraso='2'] { transition-delay: 160ms !important; }
+[data-atraso='3'] { transition-delay: 240ms !important; }
+[data-atraso='4'] { transition-delay: 320ms !important; }
+[data-atraso='5'] { transition-delay: 400ms !important; }
+[data-atraso='6'] { transition-delay: 480ms !important; }
+
+/* Títulos que sobem linha por linha (palavras envolvidas pelo JS) */
+.js [data-revelar-texto] .palavra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.js [data-revelar-texto] .palavra > span {
+  display: inline-block; transform: translateY(105%);
+  transition: transform 1s var(--ease-saida);
+  transition-delay: calc(var(--i) * 60ms);
+}
+.js [data-revelar-texto].is-visivel .palavra > span { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-revelar], .js [data-revelar-texto] .palavra > span { opacity: 1; transform: none; }
+}

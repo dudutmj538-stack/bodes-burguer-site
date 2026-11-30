@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Painel da loja | Bode's Burguer</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c1017">
+  <link rel="icon" href="assets/img/marca/logo-96.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Jost:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components/botoes.css">
+  <link rel="stylesheet" href="assets/css/painel.css">
+  <link rel="stylesheet" href="assets/css/painel-abas.css">
+</head>
+<body class="pn">
+  <!-- ================= Entrada com a senha da loja ================= -->
+  <main class="pn-entrar" data-pn-entrar hidden>
+    <form class="pn-entrar__caixa" data-pn-form-entrar novalidate>
+      <img src="assets/img/marca/logo-96.webp" alt="" width="64" height="64">
+      <h1 class="pn-entrar__titulo">Painel da loja</h1>
+      <p class="pn-entrar__texto" data-pn-entrar-texto>Digite a senha da loja.</p>
+      <label class="pn-campo">
+        <span data-pn-entrar-rotulo>Senha da loja</span>
+        <input type="password" name="senha" autocomplete="current-password" minlength="6" required>
+      </label>
+      <p class="pn-erro" data-pn-erro hidden></p>
+      <button class="botao botao--largo" type="submit" data-pn-entrar-botao>Entrar</button>
+      <a class="pn-entrar__voltar" href="./">Voltar ao site</a>
+    </form>
+  </main>
+
+  <!-- ================= Painel ================= -->
+  <div class="pn-app" data-pn-app hidden>
+    <header class="pn-topo">
+      <div class="pn-topo__marca">
+        <img src="assets/img/marca/logo-96.webp" alt="" width="40" height="40">
+        <div><strong>Bode's Burguer</strong><span>Painel da loja</span></div>
+      </div>
+      <nav class="pn-abas" aria-label="Seções do painel">
+        <button type="button" class="is-ativa" data-pn-aba="pedidos">Pedidos <b data-pn-aba-novos hidden>0</b></button>
+        <button type="button" data-pn-aba="balcao">Balcão</button>
+        <button type="button" data-pn-aba="cardapio">Cardápio</button>
+        <button type="button" data-pn-aba="clientes">Clientes</button>
+      </nav>
+      <div class="pn-topo__acoes">
+        <span class="pn-ao-vivo" data-pn-ao-vivo><i></i>Ao vivo</span>
+        <button class="pn-topo__botao" type="button" data-pn-som aria-pressed="true">Som ligado</button>
+        <button class="pn-topo__botao" type="button" data-pn-sair>Sair</button>
+      </div>
+    </header>
+
+    <!-- ===== Aba: Pedidos ===== -->
+    <main class="pn-conteudo" data-pn-tela="pedidos">
+      <section class="pn-numeros" aria-label="Resumo de hoje">
+        <div class="pn-numero"><span>Pedidos hoje</span><strong data-pn-n="pedidos">0</strong></div>
+        <div class="pn-numero"><span>Faturamento hoje</span><strong data-pn-n="faturamento">R$ 0,00</strong></div>
+        <div class="pn-numero"><span>Ticket médio</span><strong data-pn-n="ticket">R$ 0,00</strong></div>
+        <div class="pn-numero pn-numero--destaque"><span>Em andamento</span><strong data-pn-n="andamento">0</strong></div>
+      </section>
+
+      <div class="pn-barra">
+        <nav class="pn-filtros" aria-label="Filtrar pedidos" data-pn-filtros>
+          <button type="button" data-pn-filtro="ativos" class="is-ativo">Em andamento</button>
+          <button type="button" data-pn-filtro="concluidos">Concluídos hoje</button>
+          <button type="button" data-pn-filtro="cancelados">Cancelados</button>
+          <button type="button" data-pn-filtro="todos">Todos</button>
+        </nav>
+        <input class="pn-busca" type="search" placeholder="Buscar cliente, número ou bairro" data-pn-busca aria-label="Buscar pedidos">
+      </div>
+
+      <div class="pn-quadro" data-pn-quadro>
+        <section class="pn-coluna" data-pn-coluna="novo"><h2>Novos <b data-pn-conta="novo">0</b></h2><div class="pn-lista" data-pn-lista="novo"></div></section>
+        <section class="pn-coluna" data-pn-coluna="preparo"><h2>Em preparo <b data-pn-conta="preparo">0</b></h2><div class="pn-lista" data-pn-lista="preparo"></div></section>
+        <section class="pn-coluna" data-pn-coluna="caminho"><h2>Saiu / Pronto <b data-pn-conta="caminho">0</b></h2><div class="pn-lista" data-pn-lista="caminho"></div></section>
+      </div>
+      <div class="pn-lista pn-lista--grade" data-pn-lista="outros" hidden></div>
+    </main>
+
+    <!-- ===== Aba: Balcão (pedido manual) ===== -->
+    <main class="pn-conteudo pn-balcao" data-pn-tela="balcao" hidden>
+      <section class="pn-bl-produtos" aria-label="Escolher produtos">
+        <div class="pn-bl-topo">
+          <h2 class="pn-titulo">Novo pedido no balcão</h2>
+          <input class="pn-busca" type="search" placeholder="Buscar produto" data-bl-busca aria-label="Buscar produto">
+        </div>
+        <nav class="pn-filtros" aria-label="Categorias" data-bl-cats></nav>
+        <div class="pn-bl-grade" data-bl-grade></div>
+      </section>
+
+      <!-- Celular/tablet: atalho para o pedido em montagem, que fica abaixo dos produtos -->
+      <button class="pn-bl-flutua" type="button" data-bl-ir hidden><span data-bl-flutua-qtd>0 itens</span><b>Ver pedido · <span data-bl-flutua-total>R$ 0,00</span></b></button>
+
+      <aside class="pn-bl-comanda" aria-label="Pedido em montagem" data-bl-comanda>
+        <!-- Aparece quando um pedido já feito é aberto para mudar os itens -->
+        <div class="pn-bl-editando" data-bl-editando hidden>
+          <span>Editando o pedido <b data-bl-editando-num></b></span>
+          <button class="pn-mini" type="button" data-bl-sair-edicao>Sair sem salvar</button>
+        </div>
+
+        <div class="pn-bl-bloco">
+          <div class="pn-bl-cabeca">
+            <h3>Itens escolhidos <b class="pn-bl-conta" data-bl-conta>0</b></h3>
+            <button class="pn-mini pn-mini--perigo" type="button" data-bl-limpar>Cancelar pedido</button>
+          </div>
+          <ul class="pn-bl-itens" data-bl-itens></ul>
+        </div>
+
+        <div class="pn-bl-bloco">
+          <h3>Cliente <small>opcional</small></h3>
+          <div class="pn-bl-dupla">
+            <input class="pn-input" placeholder="Nome" data-bl-nome>
+            <input class="pn-input" placeholder="Celular" inputmode="tel" data-bl-tel>
+          </div>
+          <div class="pn-segmento" role="radiogroup" aria-label="Tipo do pedido" data-bl-tipo>
+            <button type="button" data-valor="balcao" class="is-ativo">Balcão</button>
+            <button type="button" data-valor="retirada">Retirada</button>
+            <button type="button" data-valor="entrega">Entrega</button>
+          </div>
+          <div class="pn-bl-entrega" data-bl-entrega hidden>
+            <select class="pn-input" data-bl-bairro aria-label="Bairro"></select>
+            <input class="pn-input" placeholder="Rua, número e complemento" data-bl-endereco>
+          </div>
+          <label class="pn-check"><input type="checkbox" data-bl-embalagem> Embalagem para viagem <small data-bl-preco-emb></small></label>
+          <input class="pn-input" placeholder="Observação do pedido (opcional)" data-bl-obs>
+        </div>
+
+        <div class="pn-bl-bloco">
+          <h3>Pagamento</h3>
+          <div class="pn-segmento" role="radiogroup" aria-label="Quando paga" data-bl-quando>
+            <button type="button" data-valor="agora" class="is-ativo">Paga agora</button>
+            <button type="button" data-valor="depois">Paga na entrega/retirada</button>
+          </div>
+          <div class="pn-pag" data-bl-pg></div>
+          <p class="pn-sub" data-bl-pg-depois hidden>O pagamento é registrado em Pedidos, na hora de concluir.</p>
+        </div>
+
+        <div class="pn-bl-bloco pn-bl-fim">
+          <dl class="pn-bl-totais" data-bl-totais></dl>
+          <div class="pn-segmento" role="radiogroup" aria-label="Depois de registrar" data-bl-destino>
+            <button type="button" data-valor="preparo" class="is-ativo">Mandar para a cozinha</button>
+            <button type="button" data-valor="concluido">Já entregue</button>
+          </div>
+          <label class="pn-check"><input type="checkbox" data-bl-imprimir checked> Imprimir comanda ao registrar</label>
+          <p class="pn-erro" data-bl-erro hidden></p>
+          <button class="botao botao--largo" type="button" data-bl-registrar><span data-bl-registrar-texto>Registrar pedido</span> · <span data-bl-total>R$ 0,00</span></button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ===== Aba: Cardápio ===== -->
+    <main class="pn-conteudo" data-pn-tela="cardapio" hidden>
+      <div class="pn-bl-topo">
+        <div>
+          <h2 class="pn-titulo">Cardápio</h2>
+          <p class="pn-sub">O que você muda aqui aparece no site na hora. "Esgotado hoje" volta sozinho amanhã.</p>
+        </div>
+        <button class="botao" type="button" data-cd-novo>+ Novo produto</button>
+      </div>
+      <section class="pn-promo-site">
+        <div>
+          <h3>Faixa de promoção no site</h3>
+          <p class="pn-sub">Aparece no topo do site para todos os clientes.</p>
+        </div>
+        <input class="pn-input" maxlength="120" placeholder="Ex.: Terça do Bacon: Bacon Gorgonzola por R$ 32" data-cd-faixa-texto>
+        <label class="pn-check"><input type="checkbox" data-cd-faixa-ativa> Mostrar no site</label>
+        <button class="pn-mini" type="button" data-cd-faixa-salvar>Salvar faixa</button>
+      </section>
+      <div class="pn-barra">
+        <nav class="pn-filtros" aria-label="Categorias" data-cd-cats></nav>
+        <input class="pn-busca" type="search" placeholder="Buscar produto" data-cd-busca aria-label="Buscar produto">
+      </div>
+      <div class="pn-cd-lista" data-cd-lista></div>
+    </main>
+
+    <!-- ===== Aba: Clientes ===== -->
+    <main class="pn-conteudo" data-pn-tela="clientes" hidden>
+      <div class="pn-bl-topo">
+        <div>
+          <h2 class="pn-titulo">Clientes</h2>
+          <p class="pn-sub">Quem criou conta no site e quem já fez pedido. Mande promoções só para quem aceitou receber.</p>
+        </div>
+      </div>
+      <section class="pn-promo-msg">
+        <h3>Mensagem de promoção</h3>
+        <textarea class="pn-input" rows="3" maxlength="600" placeholder="Ex.: Hoje tem Bacon Gorgonzola por R$ 32! Peça pelo site: ..." data-cl-msg></textarea>
+        <p class="pn-sub">Toque em <b>WhatsApp</b> em cada cliente: a conversa abre com essa mensagem pronta para enviar. Escreva <b>{nome}</b> para usar o primeiro nome do cliente.</p>
+      </section>
+      <div class="pn-barra">
+        <nav class="pn-filtros" aria-label="Filtrar clientes" data-cl-filtros>
+          <button type="button" data-cl-filtro="aceitam" class="is-ativo">Aceitam promoções</button>
+          <button type="button" data-cl-filtro="conta">Com conta</button>
+          <button type="button" data-cl-filtro="todos">Todos</button>
+        </nav>
+        <input class="pn-busca" type="search" placeholder="Buscar nome, celular ou bairro" data-cl-busca aria-label="Buscar clientes">
+      </div>
+      <div class="pn-cl-lista" data-cl-lista></div>
+    </main>
+  </div>
+
+  <!-- ================= Editar produto ================= -->
+  <div class="pn-modal" data-cd-modal hidden>
+    <form class="pn-modal__caixa" data-cd-form novalidate>
+      <header class="pn-modal__topo">
+        <h2 data-cd-titulo>Novo produto</h2>
+        <button class="pn-mini" type="button" data-cd-fechar>Fechar</button>
+      </header>
+      <div class="pn-modal__corpo">
+        <div class="pn-cd-foto">
+          <div class="pn-cd-foto__previa" data-cd-previa><span>Sem foto</span></div>
+          <label class="pn-mini pn-cd-foto__botao">Escolher foto<input type="file" accept="image/*" data-cd-arquivo hidden></label>
+          <small>A foto é reduzida e enviada ao salvar.</small>
+        </div>
+        <label class="pn-campo"><span>Nome</span><input class="pn-input" name="nome" required maxlength="60"></label>
+        <label class="pn-campo"><span>Descrição</span><textarea class="pn-input" name="descricao" rows="3" maxlength="300"></textarea></label>
+        <div class="pn-bl-dupla">
+          <label class="pn-campo"><span>Preço (R$)</span><input class="pn-input" name="preco" inputmode="decimal" placeholder="0,00" required></label>
+          <label class="pn-campo"><span>Preço promocional <small>opcional</small></span><input class="pn-input" name="promo" inputmode="decimal" placeholder="Ex.: 32,00"></label>
+          <label class="pn-campo"><span>Categoria</span><select class="pn-input" name="categoria" data-cd-categorias></select></label>
+        </div>
+        <fieldset class="pn-campo pn-cd-disp">
+          <span>Disponibilidade</span>
+          <div class="pn-segmento" data-cd-disp>
+            <button type="button" data-valor="">Disponível</button>
+            <button type="button" data-valor="hoje">Esgotado hoje</button>
+            <button type="button" data-valor="sempre">Pausado</button>
+          </div>
+        </fieldset>
+        <label class="pn-check"><input type="checkbox" name="maisVendido"> Selo "Mais vendido"</label>
+        <label class="pn-check"><input type="checkbox" name="adicionais"> Aceita adicionais (bacon, cheddar...)</label>
+        <p class="pn-erro" data-cd-erro hidden></p>
+      </div>
+      <footer class="pn-modal__rodape">
+        <button class="pn-mini pn-mini--perigo" type="button" data-cd-excluir>Excluir produto</button>
+        <button class="botao" type="submit" data-cd-salvar>Salvar</button>
+      </footer>
+    </form>
+  </div>
+
+  <div class="pn-aviso" role="status" aria-live="polite" data-pn-aviso></div>
+
+  <!-- Dados do site + mudanças da loja (cardapio-loja.js é gerado pelo painel) -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/dados/cardapio.js"></script>
+  <script src="assets/js/dados/cardapio-loja.js"></script>
+  <script src="assets/js/modules/util.js"></script>
+  <!-- Painel: base (entrada, abas, catálogo, impressão) + uma parte por aba -->
+  <script src="assets/js/painel/base.js"></script>
+  <script src="assets/js/painel/pedidos.js"></script>
+  <script src="assets/js/painel/balcao.js"></script>
+  <script src="assets/js/painel/cardapio.js"></script>
+  <script src="assets/js/painel/clientes.js"></script>
+  <script src="assets/js/painel/inicio.js"></script>
+</body>
+</html>

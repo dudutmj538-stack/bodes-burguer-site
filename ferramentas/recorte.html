@@ -1,0 +1,216 @@
+<!doctype html>
+<!--
+  Ferramenta interna de recorte de ingredientes (uso no desenvolvimento).
+  Remove o fundo liso de uma área da foto (preenchimento a partir das bordas),
+  suaviza o contorno, corta no tamanho do ingrediente e salva como PNG transparente
+  em assets/img/ingredientes (requer o servidor com -Ferramentas).
+  Uso no console: await recortar({ src, area:[x,y,w,h] (frações), tol, apagar:[[x,y,w,h]...], nome })
+-->
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Recorte de ingredientes</title>
+<style>
+body{margin:0;background:#222;color:#eee;font:13px sans-serif;padding:10px}
+.linha{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+canvas{max-width:380px;max-height:380px;display:block}
+.xadrez{background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0 0/16px 16px}
+.escuro{background:#0c1017}
+.claro{background:#f5efe3}
+#info{margin:6px 0;white-space:pre}
+</style></head><body>
+<div id="info">pronto</div>
+<div class="linha">
+  <div><small>original (área)</small><canvas id="orig"></canvas></div>
+  <div class="xadrez"><canvas id="res1"></canvas></div>
+  <div class="escuro"><canvas id="res2"></canvas></div>
+  <div class="claro"><canvas id="res3"></canvas></div>
+</div>
+<script>
+let ultimo = null;
+
+function carregar(src) {
+  return new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+}
+
+// Distância de cor (aproxima percepção dando peso à luminância)
+function dist(a, b) {
+  const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+  return Math.sqrt(0.3 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
+}
+
+// Ponto dentro de polígono (coordenadas em pixels)
+function dentro(x, y, pol) {
+  let d = false;
+  for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+    const [xi, yi] = pol[i], [xj, yj] = pol[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) d = !d;
+  }
+  return d;
+}
+
+window.recortar = async function ({ src, area = [0, 0, 1, 1], tol = 38, apagar = [], manter = [], nome = '', suave = 1.5, margem = 6, limiar = 0, poligono = null, soPoligono = false, crescer = null, porCor = null, fechar = 0 }) {
+  const img = await carregar(src);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const ax = Math.round(area[0] * W), ay = Math.round(area[1] * H), aw = Math.round(area[2] * W), ah = Math.round(area[3] * H);
+  const c = document.getElementById('orig');
+  c.width = aw; c.height = ah;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, ax, ay, aw, ah, 0, 0, aw, ah);
+  const dados = ctx.getImageData(0, 0, aw, ah);
+  const px = dados.data;
+  const n = aw * ah;
+  const fundo = new Uint8Array(n); // 1 = fundo
+
+  // Contorno manual: tudo fora do polígono é fundo; com soPoligono, o polígono define o recorte inteiro
+  if (poligono) {
+    const pol = poligono.map(([x, y]) => [x * aw, y * ah]);
+    for (let yy = 0; yy < ah; yy++) for (let xx = 0; xx < aw; xx++) if (!dentro(xx + 0.5, yy + 0.5, pol)) fundo[yy * aw + xx] = 1;
+  }
+  if (soPoligono) tol = -1;
+
+  // Seleção por cor: só fica o pixel cuja cor atende à regra (ex.: 'g>150 && r>200')
+  if (porCor) {
+    const regra = new Function('r', 'g', 'b', 'return (' + porCor + ');');
+    let sel = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (!fundo[i] && regra(px[i * 4], px[i * 4 + 1], px[i * 4 + 2])) sel[i] = 1;
+    // Fechamento morfológico: preenche furinhos e une bordas
+    const k = Math.round(fechar);
+    const morf = (src, dilatar) => {
+      const out = new Uint8Array(n);
+      for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) {
+        let v = dilatar ? 0 : 1;
+        for (let dy = -k; dy <= k && (dilatar ? !v : v); dy++) for (let dx = -k; dx <= k; dx++) {
+          const xx = x + dx, yy = y + dy;
+          const s = xx < 0 || yy < 0 || xx >= aw || yy >= ah ? 0 : src[yy * aw + xx];
+          if (dilatar && s) { v = 1; break; }
+          if (!dilatar && !s) { v = 0; break; }
+        }
+        out[y * aw + x] = v;
+      }
+      return out;
+    };
+    if (k > 0) sel = morf(morf(sel, true), false);
+    for (let i = 0; i < n; i++) if (!sel[i]) fundo[i] = 1;
+    tol = -1;
+  }
+
+  // Crescimento a partir de sementes: só fica o que é parecido com a cor das sementes
+  if (crescer) {
+    const fg = new Uint8Array(n);
+    const sem = crescer.pontos.map(([x, y]) => Math.round(y * ah) * aw + Math.round(x * aw));
+    const cores = sem.map((i) => [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]);
+    const q = new Int32Array(n); let a = 0, b = 0;
+    sem.forEach((i) => { if (!fundo[i]) { fg[i] = 1; q[b++] = i; } });
+    while (a < b) {
+      const i = q[a++]; const x = i % aw, y = (i / aw) | 0;
+      for (const v of [x > 0 ? i - 1 : -1, x < aw - 1 ? i + 1 : -1, y > 0 ? i - aw : -1, y < ah - 1 ? i + aw : -1]) {
+        if (v < 0 || fg[v] || fundo[v]) continue;
+        const p = [px[v * 4], px[v * 4 + 1], px[v * 4 + 2]];
+        if (cores.some((c) => dist(p, c) < crescer.tol)) { fg[v] = 1; q[b++] = v; }
+      }
+    }
+    for (let i = 0; i < n; i++) if (!fg[i]) fundo[i] = 1;
+    tol = -1;
+  }
+
+  // Regiões apagadas à força (pedaços de outros ingredientes dentro da área)
+  apagar.forEach(([x, y, w, h]) => {
+    const x0 = Math.round(x * aw), y0 = Math.round(y * ah), x1 = Math.round((x + w) * aw), y1 = Math.round((y + h) * ah);
+    for (let yy = Math.max(0, y0); yy < Math.min(ah, y1); yy++) for (let xx = Math.max(0, x0); xx < Math.min(aw, x1); xx++) fundo[yy * aw + xx] = 1;
+  });
+
+  // Cor de referência do fundo: média das bordas
+  const amostras = [];
+  for (let x = 0; x < aw; x += 3) { amostras.push(x, (ah - 1) * aw + x); }
+  for (let y = 0; y < ah; y += 3) { amostras.push(y * aw, y * aw + aw - 1); }
+  // Preenchimento a partir das bordas: o pixel é fundo se for parecido com o vizinho de fundo
+  // ou com a cor média do fundo
+  let media = [0, 0, 0];
+  amostras.forEach((i) => { media[0] += px[i * 4]; media[1] += px[i * 4 + 1]; media[2] += px[i * 4 + 2]; });
+  media = media.map((v) => v / amostras.length);
+
+  const fila = new Int32Array(n);
+  let ini = 0, fim = 0;
+  const visit = new Uint8Array(n);
+  const ehFundo = (i) => {
+    const p = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]];
+    const lum = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2];
+    return dist(p, media) < tol || (limiar && lum < limiar);
+  };
+  amostras.forEach((i) => { if (!visit[i] && ehFundo(i)) { visit[i] = 1; fundo[i] = 1; fila[fim++] = i; } });
+  while (ini < fim) {
+    const i = fila[ini++];
+    const x = i % aw, y = (i / aw) | 0;
+    const viz = [x > 0 ? i - 1 : -1, x < aw - 1 ? i + 1 : -1, y > 0 ? i - aw : -1, y < ah - 1 ? i + aw : -1];
+    for (const v of viz) {
+      if (v < 0 || visit[v]) continue;
+      visit[v] = 1;
+      if (ehFundo(v)) { fundo[v] = 1; fila[fim++] = v; }
+    }
+  }
+  // Regiões protegidas (partes escuras do próprio ingrediente)
+  manter.forEach(([x, y, w, h]) => {
+    const x0 = Math.round(x * aw), y0 = Math.round(y * ah), x1 = Math.round((x + w) * aw), y1 = Math.round((y + h) * ah);
+    for (let yy = Math.max(0, y0); yy < Math.min(ah, y1); yy++) for (let xx = Math.max(0, x0); xx < Math.min(aw, x1); xx++) fundo[yy * aw + xx] = 0;
+  });
+
+  // Remove ilhas pequenas: mantém só o maior bloco conectado de pixels do ingrediente
+  const rotulo = new Int32Array(n).fill(0);
+  let maior = 0, maiorTam = 0, atual = 0;
+  for (let i = 0; i < n; i++) {
+    if (fundo[i] || rotulo[i]) continue;
+    atual++; let tam = 0; ini = 0; fim = 0; fila[fim++] = i; rotulo[i] = atual;
+    while (ini < fim) {
+      const k = fila[ini++]; tam++;
+      const x = k % aw, y = (k / aw) | 0;
+      const viz = [x > 0 ? k - 1 : -1, x < aw - 1 ? k + 1 : -1, y > 0 ? k - aw : -1, y < ah - 1 ? k + aw : -1];
+      for (const v of viz) if (v >= 0 && !fundo[v] && !rotulo[v]) { rotulo[v] = atual; fila[fim++] = v; }
+    }
+    if (tam > maiorTam) { maiorTam = tam; maior = atual; }
+  }
+
+  // Máscara alfa com borda suavizada
+  let alfa = new Float32Array(n);
+  for (let i = 0; i < n; i++) alfa[i] = rotulo[i] === maior ? 1 : 0;
+  const r = Math.max(0, Math.round(suave));
+  if (r > 0) {
+    const tmp = new Float32Array(n);
+    for (let passo = 0; passo < 2; passo++) {
+      for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) {
+        let s = 0, c2 = 0;
+        for (let d = -r; d <= r; d++) { const xx = passo ? x : x + d, yy = passo ? y + d : y; if (xx < 0 || yy < 0 || xx >= aw || yy >= ah) continue; s += alfa[yy * aw + xx]; c2++; }
+        tmp[y * aw + x] = s / c2;
+      }
+      alfa.set(tmp);
+    }
+    // Afina levemente a borda para não deixar halo do fundo
+    for (let i = 0; i < n; i++) alfa[i] = Math.max(0, Math.min(1, (alfa[i] - 0.25) / 0.75));
+  }
+
+  // Limites do ingrediente
+  let x0 = aw, y0 = ah, x1 = 0, y1 = 0;
+  for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) if (alfa[y * aw + x] > 0.05) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  x0 = Math.max(0, x0 - margem); y0 = Math.max(0, y0 - margem); x1 = Math.min(aw - 1, x1 + margem); y1 = Math.min(ah - 1, y1 + margem);
+  const ow = x1 - x0 + 1, oh = y1 - y0 + 1;
+  const saida = document.createElement('canvas'); saida.width = ow; saida.height = oh;
+  const sctx = saida.getContext('2d');
+  const od = sctx.createImageData(ow, oh);
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+    const si = (y + y0) * aw + (x + x0), di = y * ow + x;
+    od.data[di * 4] = px[si * 4]; od.data[di * 4 + 1] = px[si * 4 + 1]; od.data[di * 4 + 2] = px[si * 4 + 2];
+    od.data[di * 4 + 3] = Math.round(alfa[si] * 255);
+  }
+  sctx.putImageData(od, 0, 0);
+  ['res1', 'res2', 'res3'].forEach((id) => { const cv = document.getElementById(id); cv.width = ow; cv.height = oh; cv.getContext('2d').drawImage(saida, 0, 0); });
+  ultimo = { saida, nome };
+  const info = `${nome}: ${ow}x${oh}px (fonte ${W}x${H}), fundo médio rgb(${media.map(Math.round)})`;
+  document.getElementById('info').textContent = info;
+  return info;
+};
+
+window.salvar = async function (nome) {
+  if (!ultimo) return 'nada recortado';
+  nome = nome || ultimo.nome;
+  const blob = await new Promise((ok) => ultimo.saida.toBlob(ok, 'image/png'));
+  const r = await fetch('/__salvar?nome=' + encodeURIComponent(nome), { method: 'POST', body: blob });
+  return r.status === 201 ? 'salvo ' + nome + ' (' + Math.round(blob.size / 1024) + ' KB)' : 'erro ' + r.status;
+};
+</script></body></html>

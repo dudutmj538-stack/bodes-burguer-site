@@ -1,0 +1,10 @@
+# Dados dos clientes (celular, endereço, pedidos, senha da loja): NUNCA vão para o GitHub
+clientes/
+
+# Configurações locais do editor/assistente
+.claude/settings.local.json
+
+# Arquivos temporários
+*.tmp
+Thumbs.db
+desktop.ini

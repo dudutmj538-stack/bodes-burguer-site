@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "ferramentas/servidor.ps1", "-Port", "5577", "-NaoAbrir", "-Ferramentas"],
+      "port": 5577
+    }
+  ]
+}

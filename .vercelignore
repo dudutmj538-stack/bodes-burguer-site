@@ -1,0 +1,10 @@
+# O que NÃO vai para o site publicado na Vercel
+clientes/
+ferramentas/
+.claude/
+PENDENCIAS.md
+PROMPTS-INGREDIENTES.md
+
+# Imagens originais das camadas (o site usa as versões .webp, bem mais leves)
+assets/img/ingredientes/*.png
+assets/img/ingredientes/gerados/

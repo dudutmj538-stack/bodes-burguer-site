@@ -1,0 +1,74 @@
+/* ==========================================================
+   Design tokens da Bode's Burguer.
+   Cores tiradas da logo original: azul-noite, amarelo-mostarda
+   e o azul-ardósia do hambúrguer; vermelho da identidade antiga
+   como cor de apoio para selos.
+   ========================================================== */
+:root {
+  /* Cores */
+  --fundo: #0c1017;
+  --fundo-2: #131923;
+  --fundo-3: #1c2431;
+  --amarelo: #f2c511;
+  --amarelo-escuro: #c9a204;
+  --vermelho: #d2422e;
+  --ardosia: #4f6575;
+  --creme: #f5efe3;
+  --creme-2: #e9e0cf;
+  --tinta: #0c1017;
+  --cinza: #8b93a1;
+  --linha: rgba(245, 239, 227, 0.1);
+  --linha-forte: rgba(245, 239, 227, 0.2);
+  --linha-clara: rgba(12, 16, 23, 0.12);
+
+  /* Tipografia */
+  --fonte-titulo: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --fonte-texto: 'Jost', 'Segoe UI', system-ui, sans-serif;
+
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --t-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --t-3xl: clamp(2.5rem, 1.5rem + 4.4vw, 5rem);
+  --t-display: clamp(3.5rem, 1rem + 10vw, 11rem);
+
+  /* Espaçamentos */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4rem;
+  --e-9: 6rem;
+  --secao-y: clamp(4.5rem, 3rem + 6vw, 9rem);
+
+  /* Layout */
+  --largura-max: 1320px;
+  --margem: clamp(1.25rem, 0.5rem + 3vw, 3rem);
+  --altura-header: 76px;
+
+  /* Formas */
+  --raio-sm: 8px;
+  --raio-md: 14px;
+  --raio-lg: 24px;
+  --raio-pilula: 999px;
+
+  /* Movimento */
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-suave: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-rapida: 180ms;
+  --dur-media: 420ms;
+  --dur-lenta: 900ms;
+
+  /* Profundidade */
+  --sombra-card: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  --sombra-foto: 0 50px 80px -40px rgba(0, 0, 0, 0.85);
+}
+
+@media (max-width: 760px) {
+  :root { --altura-header: 64px; }
+}

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bode's Burguer | Hambúrguer artesanal em Barra Mansa</title>
+  <meta name="description" content="Hambúrgueres artesanais de contra-filé 150 g, porções, molhos do chef e bebidas. Monte seu pedido e envie pelo WhatsApp.">
+  <meta name="theme-color" content="#0c1017">
+  <link rel="icon" href="assets/img/marca/logo.png">
+  <script>
+    document.documentElement.classList.add('js');
+    // Ativa o layout com animação de rolagem antes de desenhar, evitando salto
+    if (matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('pin-ok');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Jost:wght@400;500;600&display=swap">
+  <link rel="preload" as="image" href="assets/img/produtos/5558511.jpg">
+
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components/botoes.css">
+  <link rel="stylesheet" href="assets/css/components/header.css">
+  <link rel="stylesheet" href="assets/css/components/footer.css">
+  <link rel="stylesheet" href="assets/css/components/revelar.css">
+  <link rel="stylesheet" href="assets/css/components/pedido.css">
+  <link rel="stylesheet" href="assets/css/components/checkout.css">
+  <link rel="stylesheet" href="assets/css/components/conta.css">
+  <link rel="stylesheet" href="assets/css/components/apresentacao.css">
+  <link rel="stylesheet" href="assets/css/sections/destaque.css">
+  <link rel="stylesheet" href="assets/css/sections/cardapio.css">
+  <link rel="stylesheet" href="assets/css/sections/preparo.css">
+</head>
+<body>
+  <!-- Ícones desenhados para o projeto -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-seta" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-diagonal" viewBox="0 0 12 12"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-menos" viewBox="0 0 16 16"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="header" data-header>
+    <div class="container header__inner">
+      <a class="logo" href="#inicio" aria-label="Bode's Burguer, voltar ao início">
+        <img class="logo__marca" src="assets/img/marca/logo-96.webp" alt="" width="48" height="48">
+        <span class="logo__texto">
+          <span class="logo__nome">Bode's Burguer</span>
+          <span class="logo__sub">Hambúrguer artesanal</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav__lista">
+          <li><a class="nav__link" href="#cardapio">Cardápio</a></li>
+          <li><a class="nav__link" href="#chapa">Na chapa</a></li>
+          <li><a class="nav__link" href="#contato">Onde estamos</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__acoes">
+        <button class="conta-gatilho" type="button" data-conta-gatilho aria-label="Entrar na sua conta (opcional)">
+          <span class="conta-gatilho__texto" data-conta-texto>Entrar</span>
+          <span class="conta-gatilho__ponto" aria-hidden="true"></span>
+        </button>
+        <button class="carrinho-gatilho" type="button" data-carrinho-gatilho aria-label="Abrir pedido, 0 itens">
+          <span class="carrinho-gatilho__texto">Pedido</span>
+          <span class="carrinho-gatilho__contador" data-carrinho-contador>0</span>
+        </button>
+        <button class="menu-gatilho" type="button" data-menu-gatilho aria-controls="menu-movel" aria-expanded="false" aria-label="Abrir menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu-movel" id="menu-movel" data-menu-movel>
+    <ul class="menu-movel__lista">
+      <li><a class="menu-movel__link" href="#inicio">Bacon Gorgonzola</a></li>
+      <li><a class="menu-movel__link" href="#cardapio">Cardápio</a></li>
+      <li><a class="menu-movel__link" href="#chapa">Na chapa</a></li>
+      <li><a class="menu-movel__link" href="#contato">Onde estamos</a></li>
+      <li><button class="menu-movel__link" type="button" data-conta-gatilho data-conta-menu>Minha conta</button></li>
+    </ul>
+    <div class="menu-movel__rodape">
+      <a data-config-link="whatsapp" href="#">WhatsApp <span data-config="whatsappExibicao"></span></a>
+      <span><span data-config="endereco.linha1"></span>, <span data-config="endereco.linha2"></span></span>
+    </div>
+  </div>
+
+  <main id="conteudo">
+    <!-- ================= DESTAQUE: BACON GORGONZOLA ================= -->
+    <section class="destaque" id="inicio" aria-labelledby="ficha-titulo" data-destaque>
+      <div class="destaque__fundo" aria-hidden="true"></div>
+      <div class="container destaque__palco">
+        <!-- Cena da primeira tela (no celular fica fixa enquanto o lanche desmonta; no computador não gera caixa) -->
+        <div class="destaque__cena" data-destaque-cena>
+        <span class="rotulo destaque__rotulo" data-destaque-rotulo>O mais pedido da casa<span class="rotulo__extra">&nbsp;· Bacon Gorgonzola</span></span>
+
+        <p class="destaque__titulo" data-destaque-titulo aria-hidden="true">
+          <span>Bacon</span><span class="contorno">Gorgonzola</span>
+        </p>
+
+        <figure class="destaque__foto" data-destaque-foto>
+          <div class="destaque__foto-moldura">
+            <img src="assets/img/produtos/5558511.jpg" alt="Hambúrguer Bacon Gorgonzola: pão de brioche, contra-filé, queijo prato, crispy de bacon e molho gorgonzola" width="500" height="500" fetchpriority="high">
+          </div>
+          <!-- Lanche em camadas: montado na primeira tela, desmonta ao rolar -->
+          <div class="destaque__camadas" aria-hidden="true" data-destaque-camadas><div class="rx-palco" data-destaque-palco></div></div>
+          <span class="selo destaque__foto-selo">Mais vendido</span>
+        </figure>
+
+        <div class="destaque__chamada" data-destaque-chamada>
+          <button class="botao" type="button" data-adicionar="5558511">Pedir agora <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
+          <span class="destaque__rolar" aria-hidden="true"><i></i>Role para ver o lanche</span>
+        </div>
+        </div>
+
+        <article class="ficha" data-destaque-ficha></article>
+      </div>
+    </section>
+
+    <!-- ================= CARDÁPIO ================= -->
+    <section class="secao--clara cardapio" id="cardapio" aria-labelledby="cardapio-titulo">
+      <div class="container">
+        <div class="cabeca-secao cabeca-secao--dividida">
+          <div>
+            <span class="rotulo" data-revelar="surgir">Cardápio completo</span>
+            <h2 class="titulo-secao" id="cardapio-titulo" data-revelar-texto>Escolha o <em>seu</em> Bode's</h2>
+          </div>
+          <p class="texto-apoio" data-revelar="subir" data-atraso="2">
+            Hambúrgueres artesanais de contra-filé 150 g, porções, molhos do chef e bebidas geladas.
+          </p>
+        </div>
+      </div>
+
+      <div class="container busca-cardapio">
+        <label class="busca-cardapio__campo">
+          <span class="sr-only">Buscar no cardápio</span>
+          <input type="search" placeholder="Buscar no cardápio: bacon, cheddar, coca..." autocomplete="off" enterkeyhint="search" data-busca-cardapio>
+        </label>
+        <p class="busca-cardapio__info" data-busca-info aria-live="polite" hidden></p>
+      </div>
+
+      <div class="abas-wrap">
+        <nav class="container abas" aria-label="Categorias do cardápio" data-abas></nav>
+      </div>
+
+      <div class="container" data-cardapio></div>
+      <div class="container"><p class="credito">Fotos, nomes, descrições e preços do cardápio oficial da Bode's Burguer.</p></div>
+      <div style="height: var(--secao-y)"></div>
+    </section>
+
+    <!-- ================= NA CHAPA ================= -->
+    <section class="chapa-abertura" id="chapa" aria-labelledby="chapa-titulo">
+      <video class="chapa-abertura__video" src="assets/video/chapa.mp4" muted loop playsinline preload="metadata" autoplay data-preparo-video aria-hidden="true"></video>
+      <div class="container">
+        <span class="rotulo" data-revelar="surgir">Na chapa</span>
+        <h2 class="chapa-abertura__titulo" id="chapa-titulo" data-revelar-texto>Feito na hora, <em>na chapa.</em></h2>
+        <p class="texto-apoio chapa-abertura__texto" data-revelar="subir" data-atraso="2">
+          Contra-filé de 150 g, queijo derretendo, crispy de bacon e montagem no pão de brioche.
+        </p>
+      </div>
+    </section>
+
+    <section class="preparo" aria-label="Etapas do preparo" data-preparo>
+      <div class="container preparo__topo">
+        <p class="credito">Imagens e vídeo ilustrativos (Pexels). Não são da cozinha da Bode's Burguer.</p>
+        <div class="preparo__barra-wrap" aria-hidden="true"><div class="preparo__barra" data-preparo-barra></div></div>
+      </div>
+      <div class="preparo__trilho" data-preparo-trilho>
+        <div class="preparo__intro">
+          <span class="rotulo">Do bloco ao pão</span>
+          <h3 class="titulo-secao">Cinco passos até o seu pedido</h3>
+        </div>
+        <article class="etapa">
+          <div class="etapa__foto"><img src="assets/img/preparo/carne.webp" alt="Hambúrgueres sendo prensados na chapa quente" loading="lazy"><span class="etapa__numero">01</span></div>
+          <h3 class="etapa__titulo">A carne</h3>
+          <p class="etapa__texto">Hambúrguer artesanal de contra-filé de 150 g, selado na chapa quente.</p>
+        </article>
+        <article class="etapa">
+          <div class="etapa__foto"><img src="assets/img/preparo/queijo.webp" alt="Queijo sendo colocado sobre a carne na chapa" loading="lazy"><span class="etapa__numero">02</span></div>
+          <h3 class="etapa__titulo">O queijo</h3>
+          <p class="etapa__texto">Queijo prato, cheddar ou brie derretendo sobre a carne ainda na chapa.</p>
+        </article>
+        <article class="etapa">
+          <div class="etapa__foto"><img src="assets/img/preparo/bacon.webp" alt="Tiras de bacon dourando na frigideira" loading="lazy"><span class="etapa__numero">03</span></div>
+          <h3 class="etapa__titulo">O bacon</h3>
+          <p class="etapa__texto">O crispy de bacon que entra no Bacon Gorgonzola, no Cheddar Bacon e no Mega.</p>
+        </article>
+        <article class="etapa">
+          <div class="etapa__foto"><img src="assets/img/preparo/montagem.webp" alt="Carne prensada na chapa ao lado de bacon e cebola roxa" loading="lazy"><span class="etapa__numero">04</span></div>
+          <h3 class="etapa__titulo">A montagem</h3>
+          <p class="etapa__texto">No pão de brioche, com o molho especial do chef ou o molho gorgonzola.</p>
+        </article>
+        <article class="etapa">
+          <div class="etapa__foto"><img src="assets/img/preparo/final.webp" alt="Hambúrguer finalizado sendo cortado" loading="lazy"><span class="etapa__numero">05</span></div>
+          <h3 class="etapa__titulo">Pronto</h3>
+          <p class="etapa__texto">Para retirar em cerca de <span data-config="tempoRetirada"></span> ou receber em casa em cerca de <span data-config="tempoEntrega"></span>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= ONDE ESTAMOS ================= -->
+    <section class="secao secao--clara" id="contato" aria-labelledby="local-titulo">
+      <div class="container local__grade">
+        <div class="local__info">
+          <div>
+            <span class="rotulo" data-revelar="surgir">Onde estamos</span>
+            <h2 class="titulo-secao" id="local-titulo" data-revelar-texto>Bode's Burguer, <em>Barra Mansa</em></h2>
+          </div>
+          <div class="local__blocos">
+            <div class="local__bloco" data-revelar="subir">
+              <h3>Endereço</h3>
+              <p><span data-config="endereco.linha1"></span><br><span data-config="endereco.linha2"></span></p>
+            </div>
+            <div class="local__bloco" data-revelar="subir" data-atraso="1">
+              <h3>Horário</h3>
+              <p class="destaque-numero">18h às 23h</p>
+              <p>Todos os dias</p>
+            </div>
+            <div class="local__bloco" data-revelar="subir" data-atraso="2">
+              <h3>Entrega e retirada</h3>
+              <p>Entrega em cerca de <span data-config="tempoEntrega"></span>, retirada em cerca de <span data-config="tempoRetirada"></span>. Taxa por bairro, de R$ 5 a R$ 25.</p>
+            </div>
+            <div class="local__bloco" data-revelar="subir" data-atraso="3">
+              <h3>Pagamento</h3>
+              <p>Dinheiro, PIX e cartão de débito ou crédito na maquininha.</p>
+            </div>
+          </div>
+          <div class="local__acoes" data-revelar="subir">
+            <a class="botao botao--escuro" data-config-link="whatsapp" href="#">Falar no WhatsApp <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+            <a class="botao botao--contorno" data-config-link="mapa" href="#">Ver no mapa</a>
+            <a class="botao botao--contorno" data-config-link="instagram" href="#">@<span data-config="instagram"></span></a>
+          </div>
+        </div>
+        <figure class="local__foto" data-revelar="escala">
+          <img src="assets/img/marca/capa.webp" alt="Três hambúrgueres artesanais lado a lado" loading="lazy">
+          <figcaption><img src="assets/img/marca/logo-96.webp" alt="">Bode's Burguer</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= RODAPÉ ================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__chamada">
+        <h2 data-revelar-texto>Bateu a fome? <em>Monte seu pedido.</em></h2>
+        <a class="botao" href="#cardapio" data-revelar="subir">Ver cardápio <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+      </div>
+
+      <div class="footer__grade">
+        <div class="footer__marca" data-revelar="subir">
+          <a class="logo" href="#inicio" aria-label="Bode's Burguer, voltar ao início">
+            <img class="logo__marca" src="assets/img/marca/logo-96.webp" alt="" width="48" height="48">
+            <span class="logo__texto"><span class="logo__nome">Bode's Burguer</span><span class="logo__sub">Hambúrguer artesanal</span></span>
+          </a>
+          <p>Hambúrgueres artesanais de contra-filé, porções e molhos do chef.</p>
+        </div>
+        <div data-revelar="subir" data-atraso="1">
+          <h3 class="footer__titulo">Endereço</h3>
+          <ul class="footer__lista">
+            <li data-config="endereco.linha1"></li>
+            <li data-config="endereco.linha2"></li>
+            <li><a class="link-externo" data-config-link="mapa" href="#">Ver no mapa <svg aria-hidden="true"><use href="#i-diagonal"/></svg></a></li>
+          </ul>
+        </div>
+        <div data-revelar="subir" data-atraso="2">
+          <h3 class="footer__titulo">Horário</h3>
+          <ul class="footer__lista" data-config-lista="horarios"></ul>
+        </div>
+        <div data-revelar="subir" data-atraso="3">
+          <h3 class="footer__titulo">Contato</h3>
+          <ul class="footer__lista">
+            <li><a class="link-externo" data-config-link="whatsapp" href="#"><span>WhatsApp <span data-config="whatsappExibicao"></span></span><svg aria-hidden="true"><use href="#i-diagonal"/></svg></a></li>
+            <li><a class="link-externo" data-config-link="instagram" href="#"><span>Instagram @<span data-config="instagram"></span></span><svg aria-hidden="true"><use href="#i-diagonal"/></svg></a></li>
+          </ul>
+          <h3 class="footer__titulo" style="margin-top: var(--e-6)">Navegue</h3>
+          <ul class="footer__lista">
+            <li><a href="#inicio">Bacon Gorgonzola</a></li>
+            <li><a href="#cardapio">Cardápio</a></li>
+            <li><a href="#chapa">Na chapa</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__gigante" aria-hidden="true">BODE'S</div>
+
+    <div class="container footer__base">
+      <span>Projeto de demonstração. Marca, logo, fotos e cardápio pertencem à Bode's Burguer.</span>
+      <span>&copy; <span data-ano></span></span>
+    </div>
+  </footer>
+
+  <!-- ================= POR DENTRO DO LANCHE ================= -->
+  <div class="raiox" role="dialog" aria-modal="true" aria-labelledby="rx-nome" aria-hidden="true" inert data-raiox>
+    <div class="raiox__fundo" aria-hidden="true"></div>
+    <button class="botao-redondo raiox__fechar" type="button" data-rx-fechar aria-label="Fechar apresentação"><svg aria-hidden="true"><use href="#i-fechar"/></svg></button>
+    <div class="raiox__rolagem" data-lenis-prevent data-rx-rolagem>
+      <div class="raiox__grade">
+        <div class="raiox__info">
+          <span class="rotulo">Por dentro do lanche</span>
+          <div class="raiox__selos" data-rx-selos></div>
+          <h2 class="raiox__nome" id="rx-nome" data-rx-nome></h2>
+          <p class="raiox__preco preco" data-rx-preco></p>
+          <p class="raiox__descricao" data-rx-descricao></p>
+          <h3 class="raiox__subtitulo">Camadas</h3>
+          <ol class="raiox__lista" data-rx-lista></ol>
+          <div class="raiox__detalhe" data-rx-detalhe aria-live="polite" hidden></div>
+          <div class="raiox__extra" data-rx-extra></div>
+          <div class="raiox__acoes">
+            <button class="botao botao--contorno" type="button" data-rx-montar>Montar o lanche</button>
+            <button class="botao botao--contorno" type="button" data-rx-repetir>Ver de novo</button>
+            <button class="botao botao--largo" type="button" data-rx-adicionar>Adicionar ao pedido <svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+          </div>
+        </div>
+        <div class="raiox__palco-wrap" data-rx-palco-wrap>
+          <div class="rx-palco" data-rx-palco></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PERSONALIZAR LANCHE ================= -->
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pz-titulo" aria-hidden="true" inert data-personalizar>
+    <div class="modal__caixa">
+      <button class="botao-redondo modal__fechar" type="button" data-fechar aria-label="Fechar"><svg aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      <div class="modal__rolagem" data-lenis-prevent>
+        <div class="pz" data-pz-conteudo></div>
+      </div>
+      <div class="modal__rodape">
+        <span class="contador">
+          <button type="button" class="botao-redondo" data-pz-qtd-menos aria-label="Diminuir quantidade"><svg aria-hidden="true"><use href="#i-menos"/></svg></button>
+          <output data-pz-quantidade aria-live="polite">1</output>
+          <button type="button" class="botao-redondo" data-pz-qtd-mais aria-label="Aumentar quantidade"><svg aria-hidden="true"><use href="#i-mais"/></svg></button>
+        </span>
+        <button class="botao" type="button" data-pz-confirmar>Adicionar · <span data-pz-total>R$ 0,00</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SACOLA E FINALIZAÇÃO ================= -->
+  <div class="painel" role="dialog" aria-modal="true" aria-labelledby="sacola-titulo" aria-hidden="true" inert data-sacola>
+    <div class="painel__caixa">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="sacola-titulo" data-sacola-titulo>Seu pedido</h2>
+        <button class="botao-redondo" type="button" data-fechar aria-label="Fechar pedido"><svg aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+
+      <div class="painel__corpo" data-lenis-prevent data-rolagem-sacola>
+        <!-- Etapa 1: itens -->
+        <div data-etapa-painel="itens">
+          <ul class="sacola__lista" data-sacola-lista></ul>
+        </div>
+
+        <!-- Etapa 2: finalizar (uma coluna, só o essencial) -->
+        <div data-etapa-painel="finalizar" hidden>
+          <button class="botao-voltar" type="button" data-voltar><svg aria-hidden="true"><use href="#i-seta"/></svg>Voltar à sacola</button>
+
+          <form class="checkout" id="form-checkout" data-checkout novalidate>
+            <div class="ck-conta" data-ck-conta></div>
+
+            <div class="checkout__dupla">
+              <label class="campo"><span class="campo__rotulo">Nome</span><input class="campo__entrada" name="nome" autocomplete="name" placeholder="Seu nome"></label>
+              <label class="campo"><span class="campo__rotulo">Celular <small>opcional</small></span><input class="campo__entrada" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(24) 9 0000-0000" data-mascara-tel></label>
+            </div>
+
+            <div class="ck-alternar" role="radiogroup" aria-label="Entrega ou retirada">
+              <label><input type="radio" name="tipo" value="entrega" checked><span><b>Entrega</b><small>cerca de <span data-tempo-entrega></span></small></span></label>
+              <label><input type="radio" name="tipo" value="retirada"><span><b>Retirada</b><small>sem taxa</small></span></label>
+              <i class="ck-alternar__pilula" aria-hidden="true"></i>
+            </div>
+
+            <div class="ck-entrega" data-so-entrega>
+              <div class="ck-salvos" data-ck-enderecos hidden></div>
+              <div class="campo ck-bairro">
+                <label class="campo__rotulo" for="ck-bairro">Bairro <small data-ck-bairro-escolhido></small></label>
+                <input class="campo__entrada" id="ck-bairro" type="text" placeholder="Digite o nome do bairro" autocomplete="off"
+                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ck-sugestoes" data-ck-busca-bairro>
+                <input type="hidden" name="bairro" data-ck-bairro-valor>
+                <ul class="ck-sugestoes" id="ck-sugestoes" role="listbox" data-ck-sugestoes hidden></ul>
+              </div>
+              <label class="campo"><span class="campo__rotulo">Rua e número</span><input class="campo__entrada" name="endereco" autocomplete="street-address" placeholder="Ex.: Rua Dr. Mario Ramos, 100"></label>
+              <label class="campo"><span class="campo__rotulo">Complemento ou referência <small>opcional</small></span><input class="campo__entrada" name="complemento" placeholder="Apto, bloco, perto de..."></label>
+              <label class="ck-check" data-ck-salvar-endereco hidden><input type="checkbox" name="salvarEndereco" value="sim" checked><span>Salvar este endereço na minha conta</span></label>
+            </div>
+
+            <p class="ck-retirada" data-so-retirada>Retire em <b data-endereco-loja></b>, pronto em cerca de <span data-tempo-retirada></span>.</p>
+
+            <div class="campo">
+              <span class="campo__rotulo" id="ck-pag-rotulo">Pagamento <small>na entrega ou retirada</small></span>
+              <div class="ck-pagamentos" role="radiogroup" aria-labelledby="ck-pag-rotulo" data-pagamentos></div>
+            </div>
+            <label class="campo ck-troco" data-so-dinheiro><span class="campo__rotulo">Troco para quanto? <small>opcional</small></span><input class="campo__entrada" name="troco" inputmode="decimal" placeholder="Ex.: 50"></label>
+
+            <label class="ck-chave"><input type="checkbox" name="embalagem" value="sim" role="switch"><span class="ck-chave__trilho" aria-hidden="true"><i></i></span><span>Embalagem para viagem <small data-preco-embalagem></small></span></label>
+            <details class="ck-obs">
+              <summary>Adicionar observação</summary>
+              <textarea class="campo__entrada" name="obs" rows="2" maxlength="240" placeholder="Algo que a cozinha precisa saber?" aria-label="Observação do pedido"></textarea>
+            </details>
+
+            <dl class="ck-totais" data-resumo></dl>
+          </form>
+        </div>
+
+        <!-- Etapa 3: pedido pronto -->
+        <div class="pronto" data-etapa-painel="enviado" hidden>
+          <div class="pronto__ticket">
+            <span class="pronto__icone"><svg aria-hidden="true"><use href="#i-ok"/></svg></span>
+            <p class="pronto__numero" data-pronto-numero></p>
+            <h3 class="pronto__titulo">Pedido pronto!</h3>
+            <p class="pronto__texto" data-pronto-texto></p>
+          </div>
+          <p class="pronto__salvo" data-pronto-salvo hidden>Pedido salvo na sua conta.</p>
+          <a class="botao botao--largo" href="#" target="_blank" rel="noopener" data-link-whats>Enviar no WhatsApp <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
+          <button class="botao botao--contorno botao--largo" type="button" data-novo-pedido>Começar novo pedido</button>
+          <p class="pronto__aviso" data-aviso-demo>Demonstração: o WhatsApp abre com a mensagem pronta para você escolher o contato.</p>
+        </div>
+      </div>
+
+      <div class="painel__rodape">
+        <div data-etapa-painel="itens">
+          <div class="painel__linha-total"><span>Subtotal</span><strong data-sacola-subtotal>R$ 0,00</strong></div>
+          <button class="botao botao--largo" type="button" data-sacola-continuar>Continuar <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
+        </div>
+        <div class="ck-rodape" data-etapa-painel="finalizar" hidden>
+          <p class="ck-falta" data-ck-falta role="alert" hidden></p>
+          <button class="botao botao--largo" type="submit" form="form-checkout" data-ck-enviar>Fazer pedido · <span data-ck-total>R$ 0,00</span></button>
+        </div>
+        <div data-etapa-painel="enviado" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTA DO CLIENTE (opcional) ================= -->
+  <div class="painel painel--conta" role="dialog" aria-modal="true" aria-labelledby="conta-titulo" aria-hidden="true" inert data-conta>
+    <div class="painel__caixa">
+      <div class="painel__topo">
+        <h2 class="painel__titulo" id="conta-titulo">Sua conta</h2>
+        <button class="botao-redondo" type="button" data-fechar aria-label="Fechar conta"><svg aria-hidden="true"><use href="#i-fechar"/></svg></button>
+      </div>
+      <div class="painel__corpo" data-lenis-prevent data-conta-corpo></div>
+    </div>
+  </div>
+
+  <!-- Barra de pedido no celular -->
+  <button class="barra-pedido" type="button" data-barra-pedido data-carrinho-gatilho>
+    <span class="barra-pedido__info"><small data-barra-qtd>0 itens</small><strong data-barra-total>R$ 0,00</strong></span>
+    <span class="barra-pedido__acao">Ver pedido <svg aria-hidden="true"><use href="#i-seta"/></svg></span>
+  </button>
+
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/dados/cardapio.js" defer></script>
+  <script src="assets/js/dados/cardapio-loja.js" defer></script>
+  <script src="assets/js/dados/aplicar-loja.js" defer></script>
+  <script src="assets/js/dados/receitas.js" defer></script>
+  <script src="assets/js/modules/util.js" defer></script>
+  <script src="assets/js/modules/preencher.js" defer></script>
+  <script src="assets/js/modules/rolagem.js" defer></script>
+  <script src="assets/js/modules/nav.js" defer></script>
+  <script src="assets/js/modules/revelar.js" defer></script>
+  <script src="assets/js/modules/destaque.js" defer></script>
+  <script src="assets/js/modules/cardapio.js" defer></script>
+  <script src="assets/js/modules/conta.js" defer></script>
+  <script src="assets/js/modules/pedido.js" defer></script>
+  <script src="assets/js/modules/preparo.js" defer></script>
+  <script src="assets/js/modules/palco.js" defer></script>
+  <script src="assets/js/modules/apresentacao.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
