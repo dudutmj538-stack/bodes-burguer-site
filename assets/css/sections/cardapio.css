@@ -174,14 +174,6 @@
   /* Arraste liso: os cards não mudam de tamanho nem de transparência durante o arraste */
   .grade-produtos[data-carrossel] .produto { flex: none; width: 78vw; scroll-snap-align: center; }
   .grade-produtos[data-carrossel] .produto__foto { box-shadow: 0 20px 34px -24px rgba(12, 16, 23, 0.55); }
-  /* Sem zoom de "passar o mouse" na foto (no toque ele disparava e tremia) */
-  .grade-produtos[data-carrossel] .produto:hover .produto__foto img { transform: none; }
-
-  /* Dentro dos carrosséis os cards já aparecem prontos: a animação de surgir ao rolar
-     disputava com o arraste de lado e fazia a imagem tremer */
-  .grade-produtos[data-carrossel] [data-revelar], .grade-itens[data-carrossel] [data-revelar] {
-    opacity: 1 !important; transform: none !important; transition: none !important; will-change: auto !important;
-  }
 
   /* Molhos e bebidas: colunas de 3 que também passam de lado */
   .grade-itens[data-carrossel] {
@@ -213,8 +205,3 @@
 .produto.is-esgotado .produto__mais:disabled, .item.is-esgotado .item__mais:disabled { opacity: 0.3; cursor: not-allowed; }
 .preco-de { display: block; font-family: var(--fonte-texto); font-size: 0.8rem; font-weight: 500; color: color-mix(in srgb, var(--tinta) 50%, transparent); }
 .item__preco .preco-de { display: inline; }
-
-/* Celular: molhos e bebidas sem "pulinho" ao tocar (o hover do toque fazia o card pular durante o arraste) */
-@media (max-width: 759px) {
-  .grade-itens[data-carrossel] .item, .grade-itens[data-carrossel] .item:hover { transform: none !important; transition: none; }
-}
