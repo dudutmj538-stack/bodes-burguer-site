@@ -178,19 +178,18 @@
         const p = max > 0 ? grade.scrollLeft / max : 0;
         barra.style.transform = `scaleX(${Math.max(0.06, p)})`;
         if (!ehProduto) { pos.textContent = `${lista.length} itens`; return; }
-        // Card mais perto do centro fica inteiro; os vizinhos diminuem e apagam um pouco
+        // Só atualiza o contador "2 / 14" (sem mexer no tamanho dos cards: o arraste fica liso)
         const centro = grade.scrollLeft + grade.clientWidth / 2;
         let atual = 0, menor = Infinity;
         lista.forEach((c, i) => {
-          const meio = c.offsetLeft + c.offsetWidth / 2;
-          const d = Math.min(1, Math.abs(meio - centro) / c.offsetWidth);
-          if (Math.abs(meio - centro) < menor) { menor = Math.abs(meio - centro); atual = i; }
-          c.style.setProperty('--foco', (1 - d).toFixed(3));
+          const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro);
+          if (dist < menor) { menor = dist; atual = i; }
         });
-        pos.textContent = lista.length ? `${atual + 1} / ${lista.length}` : '';
+        const texto = lista.length ? `${atual + 1} / ${lista.length}` : '';
+        if (pos.textContent !== texto) pos.textContent = texto;
       };
       grade.addEventListener('scroll', () => { if (!agendado) { agendado = true; requestAnimationFrame(atualizar); } }, { passive: true });
-      movel.addEventListener('change', () => { if (!movel.matches) cards().forEach((c) => c.style.removeProperty('--foco')); atualizar(); });
+      movel.addEventListener('change', atualizar);
       window.addEventListener('resize', () => requestAnimationFrame(atualizar));
       // Mouse (computador estreito): arrastar com o botão pressionado
       let arrastando = null;
