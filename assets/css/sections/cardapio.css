@@ -210,3 +210,12 @@
 .produto.is-esgotado .produto__mais:disabled, .item.is-esgotado .item__mais:disabled { opacity: 0.3; cursor: not-allowed; }
 .preco-de { display: block; font-family: var(--fonte-texto); font-size: 0.8rem; font-weight: 500; color: color-mix(in srgb, var(--tinta) 50%, transparent); }
 .item__preco .preco-de { display: inline; }
+
+/* Celular: dentro do carrossel os cards ficam parados (a faixa inteira aparece uma vez só).
+   A animação de subir em cada card disparava ao arrastar de lado e o card "pulava" para cima. */
+@media (max-width: 759px) {
+  .grade-produtos[data-carrossel] > [data-revelar], .grade-itens[data-carrossel] > [data-revelar] {
+    opacity: 1 !important; transform: none !important; transition: none !important; will-change: auto !important;
+  }
+  .grade-produtos[data-carrossel], .grade-itens[data-carrossel] { touch-action: pan-x pan-y; }
+}

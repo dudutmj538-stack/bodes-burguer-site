@@ -159,6 +159,8 @@
     const movel = window.matchMedia('(max-width: 759px)');
     raiz.querySelectorAll('.grade-produtos, .grade-itens').forEach((grade) => {
       grade.setAttribute('data-carrossel', '');
+      // No celular a faixa inteira aparece de uma vez; os cards não sobem um por um ao entrar de lado
+      if (movel.matches) grade.setAttribute('data-revelar', 'subir');
       const cards = () => [...grade.children].filter((c) => !c.hidden);
       // Contador e barra de progresso abaixo do carrossel
       const info = document.createElement('div');
