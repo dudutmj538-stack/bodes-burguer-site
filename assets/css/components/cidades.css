@@ -1,0 +1,55 @@
+/* ---------- Escolha de cidade (tela inicial) ---------- */
+body.sem-cidade { overflow: hidden; }
+.cidade-escolha {
+  position: fixed; inset: 0; z-index: 2000;
+  display: grid; place-items: center; padding: var(--e-5, 24px);
+  background: radial-gradient(circle at 50% 30%, #1b2432, #0b0f16 70%);
+}
+.cidade-escolha__caixa {
+  width: min(520px, 100%); text-align: center;
+  background: var(--fundo-2, #141a24); color: var(--tinta, #f3eee6);
+  border-radius: var(--raio-lg, 20px); padding: clamp(28px, 6vw, 48px);
+  box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.cidade-escolha__logo { width: 84px; height: 84px; object-fit: contain; }
+.cidade-escolha__titulo { font-family: var(--fonte-titulo, inherit); font-size: clamp(1.6rem, 6vw, 2.2rem); margin: 10px 0 6px; }
+.cidade-escolha__sub { color: var(--cinza, #9aa6b2); margin-bottom: clamp(20px, 5vw, 30px); }
+.cidade-escolha__botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cidade-escolha__botao {
+  display: grid; gap: 4px; padding: 22px 14px; cursor: pointer;
+  border-radius: var(--raio-md, 14px); border: 0;
+  background: var(--amarelo, #f2c230); color: #1a1205;
+  font-size: 1.05rem; transition: transform .12s ease, filter .12s ease;
+}
+.cidade-escolha__botao strong { font-family: var(--fonte-titulo, inherit); font-size: 1.25rem; }
+.cidade-escolha__botao span { font-size: .8rem; opacity: .75; letter-spacing: .08em; }
+.cidade-escolha__botao:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.cidade-escolha__nota { margin-top: 20px; font-size: .8rem; color: var(--cinza, #9aa6b2); }
+@media (max-width: 420px) { .cidade-escolha__botoes { grid-template-columns: 1fr; } }
+
+/* ---------- Botão de cidade no cabeçalho ---------- */
+.cidade-gatilho {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 8px 12px; border-radius: 999px; border: 0;
+  background: rgba(255,255,255,.08); color: var(--tinta, #f3eee6);
+  font: inherit; font-size: .9rem; font-weight: 600; white-space: nowrap;
+}
+.cidade-gatilho svg { color: var(--amarelo, #f2c230); flex: none; }
+.cidade-gatilho:hover { background: rgba(255,255,255,.14); }
+@media (max-width: 560px) { .cidade-gatilho span { display: none; } .cidade-gatilho { padding: 8px; } }
+
+/* ---------- Entrega grátis no checkout ---------- */
+.ck-gratis { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(74,222,128,.12); color: #4ade80; font-size: .9rem; font-weight: 600; }
+#form-checkout.sem-bairro [data-ck-bairro-bloco] { display: none; }
+
+/* ---------- Rodapé: nossas lojas ---------- */
+.footer__lojas { margin-top: var(--e-6, 32px); padding-top: var(--e-5, 24px); border-top: 1px solid var(--linha, rgba(255,255,255,.1)); }
+.footer__lojas-grade { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4, 20px); margin-top: 12px; }
+.footer-loja { padding: 16px 18px; border-radius: var(--raio-md, 14px); background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px var(--linha, rgba(255,255,255,.08)); }
+.footer-loja strong { font-family: var(--fonte-titulo, inherit); font-size: 1.05rem; display: block; margin-bottom: 6px; }
+.footer-loja strong span { font-size: .75rem; opacity: .6; }
+.footer-loja strong em { font-size: .7rem; color: var(--amarelo, #f2c230); font-style: normal; font-weight: 600; }
+.footer-loja p { margin: 4px 0; font-size: .9rem; color: var(--cinza, #9aa6b2); }
+.footer-loja a { color: inherit; }
+.footer-loja__trocar { margin-top: 6px; cursor: pointer; border: 0; background: var(--amarelo, #f2c230); color: #1a1205; font: inherit; font-weight: 700; font-size: .82rem; padding: 7px 12px; border-radius: 999px; }
+@media (max-width: 620px) { .footer__lojas-grade { grid-template-columns: 1fr; } }

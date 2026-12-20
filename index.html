@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="assets/css/components/botoes.css">
   <link rel="stylesheet" href="assets/css/components/header.css">
   <link rel="stylesheet" href="assets/css/components/footer.css">
+  <link rel="stylesheet" href="assets/css/components/cidades.css">
   <link rel="stylesheet" href="assets/css/components/revelar.css">
   <link rel="stylesheet" href="assets/css/components/pedido.css">
   <link rel="stylesheet" href="assets/css/components/checkout.css">
@@ -33,6 +34,24 @@
   <link rel="stylesheet" href="assets/css/sections/preparo.css">
 </head>
 <body>
+  <!-- Tela de escolha da cidade (aparece na primeira visita) -->
+  <div class="cidade-escolha" data-cidade-escolha hidden>
+    <div class="cidade-escolha__caixa">
+      <img class="cidade-escolha__logo" src="assets/img/marca/logo-256.webp" alt="Bode's Burguer" width="96" height="96">
+      <h1 class="cidade-escolha__titulo">Bode's Burguer</h1>
+      <p class="cidade-escolha__sub">Escolha a sua cidade para ver o cardápio e fazer o pedido:</p>
+      <div class="cidade-escolha__botoes">
+        <button type="button" class="cidade-escolha__botao" data-escolher-cidade="bm">
+          <strong>Barra Mansa</strong><span>RJ</span>
+        </button>
+        <button type="button" class="cidade-escolha__botao" data-escolher-cidade="bn">
+          <strong>Bananal</strong><span>SP</span>
+        </button>
+      </div>
+      <p class="cidade-escolha__nota">Você pode trocar de cidade a qualquer momento no topo do site.</p>
+    </div>
+  </div>
+
   <!-- Ícones desenhados para o projeto -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-seta" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -65,6 +84,10 @@
       </nav>
 
       <div class="header__acoes">
+        <button class="cidade-gatilho" type="button" data-trocar-cidade aria-label="Trocar de cidade">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+          <span data-cidade-nome>Cidade</span>
+        </button>
         <button class="conta-gatilho" type="button" data-conta-gatilho aria-label="Entrar na sua conta (opcional)">
           <span class="conta-gatilho__texto" data-conta-texto>Entrar</span>
           <span class="conta-gatilho__ponto" aria-hidden="true"></span>
@@ -225,7 +248,7 @@
             </div>
             <div class="local__bloco" data-revelar="subir" data-atraso="2">
               <h3>Entrega e retirada</h3>
-              <p>Entrega em cerca de <span data-config="tempoEntrega"></span>, retirada em cerca de <span data-config="tempoRetirada"></span>. Taxa por bairro, de R$ 5 a R$ 25.</p>
+              <p>Entrega em cerca de <span data-config="tempoEntrega"></span>, retirada em cerca de <span data-config="tempoRetirada"></span>. <span data-entrega-info></span></p>
             </div>
             <div class="local__bloco" data-revelar="subir" data-atraso="3">
               <h3>Pagamento</h3>
@@ -290,10 +313,14 @@
       </div>
     </div>
 
+    <div class="container">
+      <div class="footer__lojas" data-lojas></div>
+    </div>
+
     <div class="footer__gigante" aria-hidden="true">BODE'S</div>
 
     <div class="container footer__base">
-      <span>Bode's Burguer · Hambúrguer artesanal em Barra Mansa</span>
+      <span>Bode's Burguer · Hambúrguer artesanal em Barra Mansa e Bananal</span>
       <span>&copy; <span data-ano></span></span>
     </div>
   </footer>
@@ -379,7 +406,8 @@
 
             <div class="ck-entrega" data-so-entrega>
               <div class="ck-salvos" data-ck-enderecos hidden></div>
-              <div class="campo ck-bairro">
+              <p class="ck-gratis" data-ck-gratis hidden>Entrega grátis nesta cidade. É só informar o endereço.</p>
+              <div class="campo ck-bairro" data-ck-bairro-bloco>
                 <label class="campo__rotulo" for="ck-bairro">Bairro <small data-ck-bairro-escolhido></small></label>
                 <input class="campo__entrada" id="ck-bairro" type="text" placeholder="Digite o nome do bairro" autocomplete="off"
                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ck-sugestoes" data-ck-busca-bairro>
@@ -459,7 +487,7 @@
   <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/dados/cardapio.js" defer></script>
-  <script src="assets/js/dados/cardapio-loja.js" defer></script>
+  <script src="assets/js/dados/cidades.js" defer></script>
   <script src="assets/js/dados/aplicar-loja.js" defer></script>
   <script src="assets/js/dados/receitas.js" defer></script>
   <script src="assets/js/modules/util.js" defer></script>

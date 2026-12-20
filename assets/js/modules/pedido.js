@@ -234,8 +234,10 @@
 
   /* ================= Finalização ================= */
   const semAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const bairros = () => Site.config.bairros;
+  const bairros = () => Site.config.bairros || [];
   const taxaDe = (nome) => { const b = bairros().find(([n]) => n === nome); return b ? b[1] : 0; };
+  // Cidade com entrega grátis (sem taxa e sem escolher bairro)
+  const entregaGratis = () => (Site.config.entrega || {}).tipo === 'gratis';
   const nomeBairro = (n) => n.replace(/(^|\s)(\p{L})/gu, (m, e, l) => e + l.toUpperCase()); // "santa maria" -> "Santa Maria"
 
   // Nome curto para cada forma de pagamento do cardápio
@@ -256,6 +258,11 @@
     el.form.querySelectorAll('[data-tempo-retirada]').forEach((s) => { s.textContent = cfg.tempoRetirada; });
     el.form.querySelector('[data-endereco-loja]').textContent = `${cfg.endereco.linha1}, ${cfg.endereco.linha2}`;
     el.form.querySelector('[data-preco-embalagem]').textContent = '+ ' + u.preco(Site.cardapio.embalagem.preco);
+    // Bananal: entrega grátis, sem campo de bairro
+    const gratis = entregaGratis();
+    el.form.classList.toggle('sem-bairro', gratis);
+    const notaGratis = el.form.querySelector('[data-ck-gratis]');
+    if (notaGratis) notaGratis.hidden = !gratis;
   }
 
   /* ----- Bairro: só um campo de texto; as sugestões aparecem enquanto digita ----- */
@@ -334,13 +341,13 @@
   function dadosForm() {
     const f = new FormData(el.form);
     const tipo = f.get('tipo') || 'entrega';
-    const bairro = f.get('bairro') || '';
+    const bairro = entregaGratis() ? '' : (f.get('bairro') || '');
     return {
       nome: (f.get('nome') || '').trim(),
       telefone: (f.get('telefone') || '').trim(),
       tipo,
       bairro,
-      taxa: tipo === 'entrega' && bairro ? taxaDe(bairro) : 0,
+      taxa: entregaGratis() ? 0 : (tipo === 'entrega' && bairro ? taxaDe(bairro) : 0),
       endereco: (f.get('endereco') || '').trim(),
       complemento: (f.get('complemento') || '').trim(),
       pagamento: f.get('pagamento') || '',
@@ -356,7 +363,7 @@
     const falta = [];
     if (!d.nome) falta.push({ texto: 'seu nome', campo: el.form.nome });
     if (d.tipo === 'entrega') {
-      if (!d.bairro) falta.push({ texto: 'o bairro', campo: el.buscaBairro });
+      if (!entregaGratis() && !d.bairro) falta.push({ texto: 'o bairro', campo: el.buscaBairro });
       if (!d.endereco) falta.push({ texto: 'rua e número', campo: el.form.endereco });
     }
     if (!d.pagamento) falta.push({ texto: 'a forma de pagamento', campo: el.pagamentos.querySelector('input') });
@@ -370,12 +377,14 @@
     const d = dadosForm();
     el.form.classList.toggle('is-retirada', d.tipo === 'retirada');
     el.form.classList.toggle('is-dinheiro', /dinheiro/i.test(d.pagamento));
-    el.bairroEscolhido.textContent = d.bairro ? `· entrega ${u.preco(d.taxa)}` : '';
+    el.bairroEscolhido.textContent = (!entregaGratis() && d.bairro) ? `· entrega ${u.preco(d.taxa)}` : '';
     const total = totalDe(d);
     el.ckTotal.textContent = u.preco(total);
+    const linhaEntrega = d.tipo !== 'entrega' ? 'grátis'
+      : (entregaGratis() ? 'grátis' : (d.bairro ? u.preco(d.taxa) : 'escolha o bairro'));
     el.resumo.innerHTML = `
       <div><dt>Itens</dt><dd>${u.preco(subtotal())}</dd></div>
-      <div><dt>${d.tipo === 'entrega' ? 'Entrega' : 'Retirada'}</dt><dd>${d.tipo === 'entrega' ? (d.bairro ? u.preco(d.taxa) : 'escolha o bairro') : 'grátis'}</dd></div>
+      <div><dt>${d.tipo === 'entrega' ? 'Entrega' : 'Retirada'}</dt><dd>${linhaEntrega}</dd></div>
       ${d.embalagem ? `<div><dt>Embalagem</dt><dd>${u.preco(Site.cardapio.embalagem.preco)}</dd></div>` : ''}
       <div class="ck-totais__total"><dt>Total</dt><dd>${u.preco(total)}</dd></div>`;
     // Depois de uma tentativa de envio, a mensagem do que falta se atualiza sozinha
@@ -396,7 +405,7 @@
     linhas.push(`*Cliente:* ${d.nome}`);
     if (d.telefone) linhas.push(`*Telefone:* ${d.telefone}`);
     if (d.tipo === 'entrega') {
-      linhas.push(`*Entrega* · ${nomeBairro(d.bairro)}`);
+      linhas.push(entregaGratis() ? '*Entrega* (grátis)' : `*Entrega* · ${nomeBairro(d.bairro)}`);
       linhas.push(`${d.endereco}${d.complemento ? ', ' + d.complemento : ''}`);
     } else {
       linhas.push('*Retirada no local*');
@@ -414,7 +423,7 @@
     });
     linhas.push('');
     linhas.push(`Subtotal: ${u.preco(subtotal())}`);
-    if (d.tipo === 'entrega') linhas.push(`Taxa de entrega: ${u.preco(d.taxa)}`);
+    if (d.tipo === 'entrega') linhas.push(`Taxa de entrega: ${entregaGratis() ? 'grátis' : u.preco(d.taxa)}`);
     if (d.embalagem) linhas.push(`Embalagem para viagem: ${u.preco(Site.cardapio.embalagem.preco)}`);
     linhas.push(`*Total: ${u.preco(totalDe(d))}*`);
     linhas.push('');
@@ -444,11 +453,11 @@
     el.linkWhats.href = `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`;
     el.prontoNumero.textContent = `Pedido ${numero}`;
     el.prontoTexto.textContent = d.tipo === 'entrega'
-      ? `${u.preco(totalDe(d))} · entrega em ${nomeBairro(d.bairro)}, cerca de ${cfg.tempoEntrega}. Toque em "Enviar no WhatsApp" para mandar à loja.`
+      ? `${u.preco(totalDe(d))} · entrega${entregaGratis() ? '' : ' em ' + nomeBairro(d.bairro)}, cerca de ${cfg.tempoEntrega}. Toque em "Enviar no WhatsApp" para mandar à loja.`
       : `${u.preco(totalDe(d))} · retirada em cerca de ${cfg.tempoRetirada}. Toque em "Enviar no WhatsApp" para mandar à loja.`;
 
     const registro = {
-      numero, data: Date.now(), total: totalDe(d), tipo: d.tipo, cliente: d.nome, telefone: d.telefone,
+      numero, data: Date.now(), cidade: Site.cidadeAtual, total: totalDe(d), tipo: d.tipo, cliente: d.nome, telefone: d.telefone,
       bairro: d.tipo === 'entrega' ? d.bairro : '', endereco: d.tipo === 'entrega' ? [d.endereco, d.complemento].filter(Boolean).join(', ') : '',
       pagamento: d.pagamento, troco: d.troco, embalagem: d.embalagem, obs: d.obs, origem: 'site',
       subtotal: subtotal(), taxa: d.taxa, embalagemValor: d.embalagem ? Site.cardapio.embalagem.preco : 0,

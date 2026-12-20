@@ -17,6 +17,8 @@ const { Pool } = require('pg');
 
 const STATUS_VALIDOS = ['novo', 'preparo', 'saiu', 'pronto', 'concluido', 'cancelado'];
 const CARDAPIO_PADRAO = '{"produtos":{},"faixa":{"ativo":false,"texto":""}}';
+const CIDADES = ['bm', 'bn'];
+const cidadeValida = (c) => CIDADES.includes(String(c || '').toLowerCase()) ? String(c).toLowerCase() : null;
 
 /* ---------- Banco (Postgres do Supabase) ----------
  * Tabelas no esquema "bodes" (fora da API pública do Supabase, e com RLS ligado):
@@ -77,12 +79,12 @@ const db = {
   async pedido(id) { const r = await q('select pedido from bodes.pedidos where id = $1', [id]); return r[0] ? r[0].pedido : null; },
   async salvarPedido(p) { await q('insert into bodes.pedidos (id, recebido_em, pedido) values ($1, $2, $3) on conflict (id) do update set pedido = excluded.pedido', [p.id, Number(p.recebidoEm) || 0, JSON.stringify(p)]); },
   // Painel ao vivo: pedidos em andamento + os dos últimos dias (o histórico completo fica no relatório de vendas)
-  async pedidosRecentes(dias) {
+  async pedidosRecentes(cidade, dias) {
     const desde = Date.now() - dias * 86400000;
-    return (await q("select pedido from bodes.pedidos where recebido_em >= $1 or pedido->>'status' in ('novo','preparo','saiu','pronto') order by recebido_em, id", [desde])).map((r) => r.pedido);
+    return (await q("select pedido from bodes.pedidos where (recebido_em >= $1 or pedido->>'status' in ('novo','preparo','saiu','pronto')) and pedido->>'cidade' = $2 order by recebido_em, id", [desde, cidade])).map((r) => r.pedido);
   },
-  async pedidosEntre(de, ate) { return (await q('select pedido from bodes.pedidos where recebido_em between $1 and $2 order by recebido_em, id', [de, ate])).map((r) => r.pedido); },
-  async pedidos() { return (await q('select pedido from bodes.pedidos order by recebido_em, id')).map((r) => r.pedido); },
+  async pedidosEntre(cidade, de, ate) { return (await q("select pedido from bodes.pedidos where recebido_em between $1 and $2 and pedido->>'cidade' = $3 order by recebido_em, id", [de, ate, cidade])).map((r) => r.pedido); },
+  async pedidosCidade(cidade) { return (await q("select pedido from bodes.pedidos where pedido->>'cidade' = $1 order by recebido_em, id", [cidade])).map((r) => r.pedido); },
   async config(chave) { const r = await q('select valor from bodes.config where chave = $1', [chave]); return r[0] ? r[0].valor : null; },
   async salvarConfig(chave, valor) { await q('insert into bodes.config (chave, valor) values ($1, $2) on conflict (chave) do update set valor = excluded.valor', [chave, valor]); }
 };
@@ -194,7 +196,8 @@ async function tratarApi(rota, d) {
       return ok({ ok: true });
     case 'pedido': {
       if (!d.pedido || typeof d.pedido !== 'object') return erro(400, 'Sem pedido');
-      const p = { ...d.pedido, id: novoId(), status: 'novo', recebidoEm: agora() };
+      const cidade = cidadeValida(d.pedido.cidade) || 'bm';
+      const p = { ...d.pedido, cidade, id: novoId(), status: 'novo', recebidoEm: agora() };
       await db.salvarPedido(p);
       return ok({ ok: true });
     }
@@ -204,7 +207,10 @@ async function tratarApi(rota, d) {
 
 /* ---------- Painel da loja ---------- */
 async function tratarLoja(rota, d) {
-  const loja = lerJson(await db.config('loja'), null) || { senha: '', tokens: [] };
+  const cidade = cidadeValida(d.cidade);
+  if (!cidade) return erro(400, 'Cidade não informada');
+  const chaveLoja = 'loja:' + cidade;
+  const loja = lerJson(await db.config(chaveLoja), null) || { senha: '', tokens: [] };
   const token = String(d.token || '');
   const logado = !!token && (loja.tokens || []).includes(token);
 
@@ -217,18 +223,18 @@ async function tratarLoja(rota, d) {
       else if (loja.senha !== hashSenha('loja', senha)) return erro(401, 'Senha da loja errada');
       const novo = novoToken();
       loja.tokens = [...(loja.tokens || []), novo].slice(-10);
-      await db.salvarConfig('loja', JSON.stringify(loja));
+      await db.salvarConfig(chaveLoja, JSON.stringify(loja));
       return ok({ token: novo });
     }
     case 'sair':
       loja.tokens = (loja.tokens || []).filter((t) => t !== token);
-      await db.salvarConfig('loja', JSON.stringify(loja));
+      await db.salvarConfig(chaveLoja, JSON.stringify(loja));
       return ok({ ok: true });
   }
   if (!logado) return erro(401, 'Entre com a senha da loja');
 
   switch (rota) {
-    case 'pedidos': return ok({ pedidos: await db.pedidosRecentes(3) });
+    case 'pedidos': return ok({ pedidos: await db.pedidosRecentes(cidade, 3) });
 
     case 'clientes': {
       const mapa = new Map();
@@ -238,7 +244,7 @@ async function tratarLoja(rota, d) {
         const end = (c.enderecos || [])[0];
         mapa.set(telefone, { nome: String(c.nome || ''), telefone: String(c.telefone || ''), conta: true, promocoes: !!c.promocoes, pedidos: 0, total: 0, ultimo: 0, bairro: end ? String(end.bairro || '') : '' });
       }
-      for (const p of await db.pedidos()) {
+      for (const p of await db.pedidosCidade(cidade)) {
         if (p.status === 'cancelado') continue;
         const tel = soDigitos(p.telefone);
         if (tel.length < 10) continue;
@@ -256,7 +262,7 @@ async function tratarLoja(rota, d) {
     case 'pedido-manual': {
       if (!d.pedido || typeof d.pedido !== 'object') return erro(400, 'Sem pedido');
       const st = STATUS_VALIDOS.includes(String(d.pedido.status)) ? String(d.pedido.status) : 'preparo';
-      const p = { ...d.pedido, id: novoId(), status: st, origem: 'balcao', recebidoEm: agora() };
+      const p = { ...d.pedido, cidade, id: novoId(), status: st, origem: 'balcao', recebidoEm: agora() };
       await db.salvarPedido(p);
       return ok({ ok: true, id: p.id });
     }
@@ -265,7 +271,7 @@ async function tratarLoja(rota, d) {
       const texto = String(d.dadosTexto || '');
       if (!texto.startsWith('{')) return erro(400, 'Sem dados');
       if (lerJson(texto, null) === null) return erro(400, 'Cardapio invalido');
-      await db.salvarConfig('cardapio', texto);
+      await db.salvarConfig('cardapio:' + cidade, texto);
       return ok({ ok: true });
     }
 
@@ -275,15 +281,15 @@ async function tratarLoja(rota, d) {
       let bytes;
       try { bytes = Buffer.from(String(d.base64 || ''), 'base64'); } catch (e) { return erro(400, 'Imagem invalida'); }
       if (bytes.length < 100 || bytes.length > 3 * 1024 * 1024 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return erro(400, 'Envie uma imagem JPG');
-      await db.salvarConfig('foto:' + nome, bytes.toString('base64'));
-      return ok({ foto: `assets/img/produtos/loja-${nome}.jpg` });
+      await db.salvarConfig('foto:' + cidade + ':' + nome, bytes.toString('base64'));
+      return ok({ foto: `assets/img/produtos/loja/${cidade}/${nome}.jpg` });
     }
 
     case 'atualizar': {
       const permitidos = ['itens', 'subtotal', 'taxa', 'embalagem', 'embalagemValor', 'total', 'pagamentos', 'pagamento', 'recebido', 'troco', 'pago', 'obs', 'cliente', 'telefone', 'tipo', 'bairro', 'endereco'];
       if (!d.campos || typeof d.campos !== 'object') return erro(400, 'Sem dados');
       const p = await db.pedido(String(d.id || ''));
-      if (!p) return erro(404, 'Pedido nao encontrado');
+      if (!p || (p.cidade && p.cidade !== cidade)) return erro(404, 'Pedido nao encontrado');
       for (const [c, v] of Object.entries(d.campos)) if (permitidos.includes(c)) p[c] = v;
       p.atualizadoEm = agora();
       await db.salvarPedido(p);
@@ -294,7 +300,7 @@ async function tratarLoja(rota, d) {
       const st = String(d.status || '');
       if (!STATUS_VALIDOS.includes(st)) return erro(400, 'Status invalido');
       const p = await db.pedido(String(d.id || ''));
-      if (!p) return erro(404, 'Pedido nao encontrado');
+      if (!p || (p.cidade && p.cidade !== cidade)) return erro(404, 'Pedido nao encontrado');
       p.status = st;
       p.atualizadoEm = agora();
       await db.salvarPedido(p);
@@ -311,7 +317,7 @@ async function tratarLoja(rota, d) {
     case 'vendas': {
       const de = Number(d.de), ate = Number(d.ate);
       if (!(de > 0) || !(ate >= de) || ate - de > 400 * 86400000) return erro(400, 'Periodo invalido');
-      return ok({ pedidos: await db.pedidosEntre(de, ate) });
+      return ok({ pedidos: await db.pedidosEntre(cidade, de, ate) });
     }
 
     case 'whats': {
@@ -330,18 +336,18 @@ async function tratarLoja(rota, d) {
 }
 
 /* ---------- Arquivos servidos pelo banco ---------- */
-async function cardapioJs(res) {
+async function cardapioJs(res, cidade) {
   let texto = CARDAPIO_PADRAO;
-  try { texto = (await db.config('cardapio')) || CARDAPIO_PADRAO; } catch (e) { /* sem banco: site abre com o cardápio original */ }
+  try { texto = (await db.config('cardapio:' + cidade)) || CARDAPIO_PADRAO; } catch (e) { /* sem banco: site abre com o cardápio original */ }
   if (lerJson(texto, null) === null) texto = CARDAPIO_PADRAO;
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).send(`/* Gerado pelo painel da loja (não editar à mão). */\nwindow.Site = window.Site || {};\nwindow.Site.cardapioLoja = ${texto};\n`);
 }
-async function foto(res, nome) {
+async function foto(res, cidade, nome) {
   nome = String(nome || '').replace(/[^a-z0-9-]/g, '');
   let b64 = null;
-  try { if (nome) b64 = await db.config('foto:' + nome); } catch (e) { /* responde 404 abaixo */ }
+  try { if (nome) b64 = await db.config('foto:' + cidade + ':' + nome); } catch (e) { /* responde 404 abaixo */ }
   if (!b64) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).send('Foto nao encontrada'); }
   res.setHeader('Content-Type', 'image/jpeg');
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); // cada foto nova ganha um nome novo
@@ -352,8 +358,8 @@ async function foto(res, nome) {
 module.exports = async function handler(req, res) {
   const rota = String((req.query && req.query.r) || '').replace(/^\/+|\/+$/g, '');
   try {
-    if (rota === '__cardapio-loja') return await cardapioJs(res);
-    if (rota === '__foto') return await foto(res, req.query.nome);
+    if (rota === '__cardapio-loja') return await cardapioJs(res, cidadeValida(req.query && req.query.cidade) || 'bm');
+    if (rota === '__foto') return await foto(res, cidadeValida(req.query && req.query.cidade) || 'bm', req.query && req.query.nome);
 
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST' });

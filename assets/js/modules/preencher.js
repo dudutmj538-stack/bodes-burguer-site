@@ -46,6 +46,40 @@
       }));
     });
 
+    // Nome da cidade atual (no cabeçalho)
+    document.querySelectorAll('[data-cidade-nome]').forEach((el) => {
+      el.textContent = Site.rotuloCidade ? Site.rotuloCidade[Site.cidadeAtual] : (Site.config.cidade || '');
+    });
+
+    // Como funciona a entrega nesta cidade
+    document.querySelectorAll('[data-entrega-info]').forEach((el) => {
+      const e = Site.config.entrega || {};
+      if (e.tipo === 'gratis') { el.textContent = 'Entrega grátis e também retirada no balcão.'; return; }
+      const taxas = (Site.config.bairros || []).map((b) => b[1]);
+      if (taxas.length) el.textContent = `Taxa de entrega por bairro, de ${Site.util ? Site.util.preco(Math.min(...taxas)) : 'R$ ' + Math.min(...taxas)} a ${Site.util ? Site.util.preco(Math.max(...taxas)) : 'R$ ' + Math.max(...taxas)}.`;
+    });
+
+    // Rodapé: as duas lojas (endereço e contato de cada cidade)
+    document.querySelectorAll('[data-lojas]').forEach((box) => {
+      if (!Site.cidades) return;
+      box.innerHTML = '<h3 class="footer__titulo">Nossas lojas</h3><div class="footer__lojas-grade">' +
+        Site.CIDADES.map((c) => {
+          const o = Site.cidades[c];
+          const atual = c === Site.cidadeAtual;
+          return `<div class="footer-loja${atual ? ' footer-loja--atual' : ''}">
+            <strong>${o.cidade} <span>${o.uf}</span>${atual ? ' <em>· você está aqui</em>' : ''}</strong>
+            <p>${o.endereco.linha1}<br>${o.endereco.linha2}</p>
+            <p><a class="link-externo" href="https://wa.me/${o.whatsapp}" target="_blank" rel="noopener">WhatsApp ${o.whatsappExibicao}</a></p>
+            <p><a class="link-externo" href="${o.endereco.mapa}" target="_blank" rel="noopener">Ver no mapa</a></p>
+            ${atual ? '' : `<p><button type="button" class="footer-loja__trocar" data-escolher-cidade="${c}">Ver cardápio de ${o.cidade}</button></p>`}
+          </div>`;
+        }).join('') + '</div>';
+      // Botões de trocar para a outra cidade (dentro do rodapé)
+      box.querySelectorAll('[data-escolher-cidade]').forEach((b) => {
+        b.addEventListener('click', () => { Site.definirCidade && Site.esquecerCidade(); try { localStorage.setItem('bodes-cidade', b.dataset.escolherCidade); } catch (e) {} location.href = location.pathname; });
+      });
+    });
+
     document.querySelectorAll('[data-ano]').forEach((el) => { el.textContent = new Date().getFullYear(); });
   }
 

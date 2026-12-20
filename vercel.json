@@ -8,8 +8,8 @@
       "destination": "/api/index?r=__cardapio-loja"
     },
     {
-      "source": "/assets/img/produtos/loja-:nome.jpg",
-      "destination": "/api/index?r=__foto&nome=:nome"
+      "source": "/assets/img/produtos/loja/:cidade/:nome.jpg",
+      "destination": "/api/index?r=__foto&cidade=:cidade&nome=:nome"
     },
     {
       "source": "/api/:rota*",

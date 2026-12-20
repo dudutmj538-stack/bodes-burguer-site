@@ -8,10 +8,9 @@
 (function () {
   const Site = window.Site;
   const u = Site.util;
-  const CHAVE = 'bodes-loja-token';
-
   const P = (window.Painel = {
-    token: localStorage.getItem(CHAVE) || '',
+    token: '',
+    cidade: '',
     abas: {},       // nome -> { abrir() } registrado por cada aba
     aoEntrar: [],   // funções chamadas depois de entrar
     el: (s, raiz = document) => raiz.querySelector(s),
@@ -23,7 +22,7 @@
   P.api = async function (rota, dados = {}) {
     let r;
     try {
-      r = await fetch('api/loja/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ascii({ ...dados, token: P.token }), cache: 'no-store' });
+      r = await fetch('api/loja/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ascii({ ...dados, token: P.token, cidade: P.cidade }), cache: 'no-store' });
     } catch (e) { throw Object.assign(new Error('Sem conexão com o servidor da loja'), { semServidor: true }); }
     const tipo = r.headers.get('content-type') || '';
     if (!tipo.includes('json')) throw Object.assign(new Error('Sem conexão com o servidor da loja. Confira a internet e tente de novo.'), { semServidor: true });
@@ -51,9 +50,20 @@
 
   /* ---------- Catálogo da loja ---------- */
   // Mudanças salvas pelo painel (vêm de dados/cardapio-loja.js e são atualizadas a cada gravação)
-  P.loja = JSON.parse(JSON.stringify(Site.cardapioLoja || {}));
-  P.loja.produtos = P.loja.produtos || {};
-  P.loja.faixa = P.loja.faixa || { ativo: false, texto: '' };
+  P.carregarLoja = function () {
+    P.loja = JSON.parse(JSON.stringify(Site.cardapioLoja || {}));
+    P.loja.produtos = P.loja.produtos || {};
+    P.loja.faixa = P.loja.faixa || { ativo: false, texto: '' };
+  };
+  P.carregarLoja();
+
+  // Escolhe a cidade do painel (cada cidade tem sua senha e seus pedidos)
+  P.usarCidade = function (c) {
+    Site.definirCidade(c);
+    P.cidade = c;
+    P.chaveToken = 'bodes-loja-token-' + c;
+    P.token = localStorage.getItem(P.chaveToken) || '';
+  };
 
   P.categorias = () => Site.cardapio.categorias.map((c) => ({ id: c.id, nome: c.nome }));
 
@@ -283,7 +293,7 @@
   };
 
   /* ---------- Entrada ---------- */
-  P.sairLocal = function () { P.token = ''; localStorage.removeItem(CHAVE); P.mostrarEntrada(); };
+  P.sairLocal = function () { P.token = ''; if (P.chaveToken) localStorage.removeItem(P.chaveToken); P.mostrarEntrada(); };
 
   P.mostrarEntrada = async function () {
     P.el('[data-pn-app]').hidden = true;
@@ -307,7 +317,7 @@
     try {
       const r = await P.api('entrar', { senha });
       P.token = r.token;
-      localStorage.setItem(CHAVE, P.token);
+      localStorage.setItem(P.chaveToken, P.token);
       e.target.reset();
       erroEntrada('');
       P.abrirPainel();

@@ -17,11 +17,26 @@
   <link rel="stylesheet" href="assets/css/painel-abas.css">
 </head>
 <body class="pn">
+  <!-- ================= Escolha da loja (cidade) ================= -->
+  <main class="pn-entrar" data-pn-cidade-escolha hidden>
+    <div class="pn-entrar__caixa">
+      <img src="assets/img/marca/logo-96.webp" alt="" width="64" height="64">
+      <h1 class="pn-entrar__titulo">Painel da loja</h1>
+      <p class="pn-entrar__texto">Qual loja você vai gerenciar?</p>
+      <div class="pn-cidade-botoes">
+        <button type="button" class="botao botao--largo" data-pn-escolher-cidade="bm">Barra Mansa <small>RJ</small></button>
+        <button type="button" class="botao botao--largo" data-pn-escolher-cidade="bn">Bananal <small>SP</small></button>
+      </div>
+      <a class="pn-entrar__voltar" href="./">Voltar ao site</a>
+    </div>
+  </main>
+
   <!-- ================= Entrada com a senha da loja ================= -->
   <main class="pn-entrar" data-pn-entrar hidden>
     <form class="pn-entrar__caixa" data-pn-form-entrar novalidate>
       <img src="assets/img/marca/logo-96.webp" alt="" width="64" height="64">
       <h1 class="pn-entrar__titulo">Painel da loja</h1>
+      <p class="pn-entrar__loja">Loja de <strong data-pn-cidade-nome>—</strong> · <button type="button" class="pn-link" data-pn-trocar-cidade>trocar</button></p>
       <p class="pn-entrar__texto" data-pn-entrar-texto>Digite a senha da loja.</p>
       <label class="pn-campo">
         <span data-pn-entrar-rotulo>Senha da loja</span>
@@ -38,7 +53,7 @@
     <header class="pn-topo">
       <div class="pn-topo__marca">
         <img src="assets/img/marca/logo-96.webp" alt="" width="40" height="40">
-        <div><strong>Bode's Burguer</strong><span>Painel da loja</span></div>
+        <div><strong>Bode's Burguer</strong><span>Loja de <b data-pn-cidade-nome>—</b></span></div>
       </div>
       <nav class="pn-abas" aria-label="Seções do painel">
         <button type="button" class="is-ativa" data-pn-aba="pedidos">Pedidos <b data-pn-aba-novos hidden>0</b></button>
@@ -52,6 +67,7 @@
         <button class="pn-topo__botao" type="button" data-pn-som aria-pressed="true">Som ligado</button>
         <button class="pn-topo__botao pn-whats-botao" type="button" data-wa-abrir title="Conectar o WhatsApp da loja para os avisos irem sozinhos">WhatsApp</button>
         <button class="pn-topo__botao" type="button" data-pn-avisar aria-pressed="true" title="Ao mudar a etapa do pedido, abre o WhatsApp do cliente com a mensagem pronta">Avisar cliente: sim</button>
+        <button class="pn-topo__botao" type="button" data-pn-trocar-cidade title="Trocar de loja/cidade">Trocar loja</button>
         <button class="pn-topo__botao" type="button" data-pn-sair>Sair</button>
       </div>
     </header>
@@ -297,7 +313,7 @@
   <!-- Dados do site + mudanças da loja (cardapio-loja.js é gerado pelo painel) -->
   <script src="assets/js/config.js"></script>
   <script src="assets/js/dados/cardapio.js"></script>
-  <script src="assets/js/dados/cardapio-loja.js"></script>
+  <script src="assets/js/dados/cidades.js"></script>
   <script src="assets/js/modules/util.js"></script>
   <!-- Painel: base (entrada, abas, catálogo, impressão) + uma parte por aba -->
   <script src="assets/js/painel/base.js"></script>

@@ -107,3 +107,10 @@
 
 /* Atalho do Balcão escondido por padrão (só aparece em telas menores, ver painel-abas.css) */
 .pn-bl-flutua { display: none; }
+
+/* Escolha de loja (cidade) no painel */
+.pn-cidade-botoes { display: grid; gap: 12px; margin: 8px 0 4px; }
+.pn-cidade-botoes .botao small { opacity: .7; font-weight: 600; margin-left: 4px; }
+.pn-entrar__loja { font-size: .9rem; color: var(--cinza, #9aa6b2); margin: -4px 0 10px; }
+.pn-entrar__loja strong { color: var(--tinta, #f3eee6); }
+.pn-link { background: none; border: 0; color: var(--amarelo, #f2c230); cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
