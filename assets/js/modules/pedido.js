@@ -95,7 +95,7 @@
     const u = Site.util;
     const c = Site.cardapio;
     el.pzConteudo.innerHTML = `
-      <div class="pz__foto">${produto.foto ? `<img src="${produto.foto}" alt="${u.escapar(produto.nome)}">` : ''}</div>
+      <div class="pz__foto">${produto.foto ? `<img src="${produto.foto}" alt="${u.escapar(produto.nome)}">` : '<img class="sem-foto-logo" src="assets/img/marca/logo-256.webp" alt="">'}</div>
       <div class="pz__texto">
         <div class="pz__cabeca">
           ${produto.maisVendido ? '<span class="selo">Mais vendido</span>' : ''}
@@ -174,7 +174,7 @@
         const ads = descricaoAdicionais(item);
         return `
           <li class="linha">
-            <div class="linha__foto">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy" decoding="async">` : ''}</div>
+            <div class="linha__foto">${p.foto ? `<img src="${p.foto}" alt="" loading="lazy" decoding="async">` : '<img class="sem-foto-logo" src="assets/img/marca/logo-256.webp" alt="" loading="lazy">'}</div>
             <div class="linha__info">
               <p class="linha__nome">${u.escapar(p.nome)}</p>
               ${p.indisponivel ? '<p class="linha__esgotado">Esgotado hoje: remova para continuar</p>' : ''}
@@ -439,10 +439,9 @@
     const mensagem = montarMensagem(numero);
     const cfg = Site.config;
     const u = Site.util;
-    // Em demonstração, o WhatsApp abre sem destinatário para não enviar à loja real
+    // Em modo de teste (modoDemonstracao), o WhatsApp abre sem destinatário
     const destino = cfg.modoDemonstracao ? '' : cfg.whatsapp;
     el.linkWhats.href = `https://wa.me/${destino}?text=${encodeURIComponent(mensagem)}`;
-    el.avisoDemo.hidden = !cfg.modoDemonstracao;
     el.prontoNumero.textContent = `Pedido ${numero}`;
     el.prontoTexto.textContent = d.tipo === 'entrega'
       ? `${u.preco(totalDe(d))} · entrega em ${nomeBairro(d.bairro)}, cerca de ${cfg.tempoEntrega}. Toque em "Enviar no WhatsApp" para mandar à loja.`
@@ -455,7 +454,7 @@
       subtotal: subtotal(), taxa: d.taxa, embalagemValor: d.embalagem ? Site.cardapio.embalagem.preco : 0,
       itens: itens.map((i) => ({ id: i.id, qtd: i.qtd, adicionais: i.adicionais, obs: i.obs, nome: u.produto(i.id).nome, unitario: precoUnitario(i), valor: precoUnitario(i) * i.qtd }))
     };
-    // Todo pedido fica registrado no computador da loja (clientes/pedidos.json)
+    // Todo pedido fica registrado no sistema da loja (aparece no painel)
     if (Site.conta) Site.conta.registrarNaLoja(registro);
     // Conta (opcional): guarda o endereço e o pedido no histórico
     let salvo = false;
@@ -496,7 +495,6 @@
       falta: document.querySelector('[data-ck-falta]'),
       ckTotal: document.querySelector('[data-ck-total]'),
       linkWhats: document.querySelector('[data-link-whats]'),
-      avisoDemo: document.querySelector('[data-aviso-demo]'),
       prontoNumero: document.querySelector('[data-pronto-numero]'),
       prontoTexto: document.querySelector('[data-pronto-texto]'),
       prontoSalvo: document.querySelector('[data-pronto-salvo]'),

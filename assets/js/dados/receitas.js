@@ -22,8 +22,8 @@ window.Site.ingredientes = {
   'pao-australiano-base': { nome: 'Base de pão australiano', descricao: 'A metade de baixo do pão australiano.' },
   'contra-file': { nome: 'Contra-filé 150 g', descricao: 'Hambúrguer artesanal de contra-filé, com 150 g.' },
   'carne-4': { nome: '4 hambúrgueres de contra-filé', descricao: 'Quatro hambúrgueres artesanais de contra-filé de 150 g cada.' },
-  'costela': { nome: 'Costela grill 150 g', descricao: '150 g de costela grill do chef.' },
-  'frango': { nome: 'Filé de frango 150 g', descricao: 'Filé de frango de 150 g com tempero do chefe.' },
+  'costela': { nome: 'Costela grelhada 150 g', descricao: '150 g de costela grelhada do chef.' },
+  'frango': { nome: 'Filé de frango 150 g', descricao: 'Filé de frango de 150 g com tempero do chef.' },
   'queijo-prato': { nome: 'Queijo prato', descricao: 'Fatia de queijo prato derretida sobre a carne.' },
   'queijos-4': { nome: '4 queijos', descricao: 'Uma fatia de queijo derretida sobre cada um dos quatro hambúrgueres.' },
   'cheddar': { nome: 'Cheddar', descricao: 'Cheddar derretido sobre a carne.' },
@@ -31,11 +31,11 @@ window.Site.ingredientes = {
   'crispy-bacon': { nome: 'Crispy de bacon', descricao: 'Bacon frito até ficar crocante.' },
   'bacon': { nome: 'Bacon', descricao: 'Bacon frito sobre os hambúrgueres.' },
   'bacon-cebola-caramelizada': { nome: 'Crispy de bacon e cebola caramelizada', descricao: 'Bacon crocante misturado à cebola caramelizada, cozida até dourar.' },
-  'cebola-bacon-crisps': { nome: 'Cebola e bacon crisps', descricao: 'Cebola e bacon fritos até ficarem crocantes.' },
+  'cebola-bacon-crisps': { nome: 'Crispy de cebola e bacon', descricao: 'Cebola e bacon fritos até ficarem crocantes.' },
   'molho-gorgonzola': { nome: 'Molho gorgonzola', descricao: 'Molho cremoso de queijo gorgonzola.' },
   'molho-chef': { nome: 'Molho especial do chef', descricao: 'O molho da casa, receita do chef.' },
   'geleia-pimenta': { nome: 'Geleia de pimenta', descricao: 'Geleia agridoce de pimenta.' },
-  'mel': { nome: 'Mel da serra da Bocaina', descricao: 'Mel direto da serra da Bocaina, regado sobre o lanche.' },
+  'mel': { nome: 'Mel da Serra da Bocaina', descricao: 'Mel direto da Serra da Bocaina, regado sobre o lanche.' },
   'rucula': { nome: 'Rúcula fresca', descricao: 'Folhas de rúcula fresca.' },
   'alface': { nome: 'Alface americana', descricao: 'Folhas crocantes de alface americana.' },
   'cebola-roxa': { nome: 'Cebola roxa', descricao: 'Cebola roxa crua, em rodelas.' },
@@ -57,7 +57,7 @@ window.Site.montagens = {
     ]
   },
 
-  // HONNEY BRIE GREEN: contra-filé 150g, queijo brie, crispy de bacon, mel da serra da Bocaina, rúcula
+  // HONNEY BRIE GREEN: contra-filé 150g, queijo brie, crispy de bacon, mel da Serra da Bocaina, rúcula
   5558512: {
     recorte: [0.15, 0.06, 0.7],
     camadas: [
@@ -149,7 +149,7 @@ window.Site.montagens = {
     acompanha: ['molho-chef']
   },
 
-  // BODE´S BACON: contra-filé 150g, queijo prato, crispy de bacon, molho especial do chef, pão de brioche
+  // BODE'S BACON: contra-filé 150g, queijo prato, crispy de bacon, molho especial do chef, pão de brioche
   5558519: {
     recorte: [0.05, 0.1, 0.9],
     camadas: [
@@ -162,7 +162,7 @@ window.Site.montagens = {
     tambem: ['molho-chef']
   },
 
-  // BODE´S HIDROPÔNICO: contra-filé 150g, queijo prato, cebola roxa, alface americano, pão de brioche; molho do chef
+  // BODE'S HIDROPÔNICO: contra-filé 150g, queijo prato, cebola roxa, alface americana, pão de brioche; molho do chef
   5558518: {
     recorte: [0.08, 0.15, 0.85],
     camadas: [
@@ -187,7 +187,7 @@ window.Site.montagens = {
     tambem: ['queijo-prato']
   },
 
-  // SUPER BODE´S: 4 hambúrgueres de contra-filé 150g, 4 queijos, bacon, molho especial do chef
+  // SUPER BODE'S: 4 hambúrgueres de contra-filé 150g, 4 queijos, bacon, molho especial do chef
   5558523: {
     recorte: [0.1, 0.15, 0.8],
     camadas: [
@@ -202,7 +202,7 @@ window.Site.montagens = {
     tambem: ['molho-chef']
   },
 
-  // BODES FIT: filé de frango 150g com tempero do chefe, alface americano, cebola roxa, pão de brioche, molho especial do chefe
+  // BODES FIT: filé de frango 150g com tempero do chef, alface americana, cebola roxa, pão de brioche, molho especial do chef
   5558513: {
     recorte: [0.02, 0.1, 0.9],
     camadas: [
@@ -214,7 +214,7 @@ window.Site.montagens = {
     tambem: ['molho-chef']
   },
 
-  // BODE´S JUNIOR: contra-filé 150g, queijo prato, pão de brioche, molho do chefe
+  // BODE'S JUNIOR: contra-filé 150g, queijo prato, pão de brioche, molho do chef
   5558526: {
     recorte: [0.1, 0.2, 0.8],
     camadas: [
@@ -294,7 +294,7 @@ window.Site.pilhas = {
     'fit-pao-base': { imagem: 'fit-pao-base.webp', largura: 1.007, espessura: 0.8 }
   };
   ing['fit-pao-topo'] = { nome: 'Pão de brioche com molho especial do chef', descricao: 'Pão de brioche macio e dourado, com o molho especial do chef.' };
-  ing['fit-frango'] = { nome: ing['frango'].nome, descricao: 'Suculento filé de frango de 150 g com tempero do chefe.' };
+  ing['fit-frango'] = { nome: ing['frango'].nome, descricao: 'Suculento filé de frango de 150 g com tempero do chef.' };
   ing['fit-alface'] = { nome: ing['alface'].nome, descricao: ing['alface'].descricao };
   ing['fit-cebola-roxa'] = { nome: ing['cebola-roxa'].nome, descricao: ing['cebola-roxa'].descricao };
   ing['fit-pao-base'] = { nome: ing['pao-brioche-base'].nome, descricao: ing['pao-brioche-base'].descricao };
@@ -315,14 +315,14 @@ window.Site.pilhas = {
   const pasta = 'assets/img/ingredientes/';
   const B = 'Pão de brioche', BB = 'Base de brioche', CF = 'Contra-filé 150 g';
   const lanches = {
-    5558512: { camadas: [['hb-pao-topo', B, 412, 0.85, 'pao-brioche'], ['hb-rucula', 'Rúcula fresca', 473, 0.45, 'rucula'], ['hb-bacon', 'Crispy de bacon', 419, 0.5, 'crispy-bacon'], ['hb-brie', 'Queijo brie', 431, 0.5, 'queijo-brie'], ['hb-carne', CF, 410, 0.72, 'contra-file'], ['hb-pao-base', 'Base de brioche com mel da serra da Bocaina', 420, 1, 'mel']] },
-    5558514: { camadas: [['zp-pao-topo', B, 413, 0.85, 'pao-brioche'], ['zp-cebola-crisps', 'Cebola crisps', 430, 0.5, 'cebola-bacon-crisps'], ['zp-bacon', 'Bacon crisps', 420, 0.5, 'cebola-bacon-crisps'], ['zp-queijo', 'Queijo prato', 422, 0.32, 'queijo-prato'], ['zp-carne', CF, 411, 0.72, 'contra-file'], ['zp-pao-base', 'Base de brioche com geleia de pimenta', 419, 1, 'geleia-pimenta']], acompanha: ['molho-chef'] },
+    5558512: { camadas: [['hb-pao-topo', B, 412, 0.85, 'pao-brioche'], ['hb-rucula', 'Rúcula fresca', 473, 0.45, 'rucula'], ['hb-bacon', 'Crispy de bacon', 419, 0.5, 'crispy-bacon'], ['hb-brie', 'Queijo brie', 431, 0.5, 'queijo-brie'], ['hb-carne', CF, 410, 0.72, 'contra-file'], ['hb-pao-base', 'Base de brioche com mel da Serra da Bocaina', 420, 1, 'mel']] },
+    5558514: { camadas: [['zp-pao-topo', B, 413, 0.85, 'pao-brioche'], ['zp-cebola-crisps', 'Crispy de cebola', 430, 0.5, 'cebola-bacon-crisps'], ['zp-bacon', 'Crispy de bacon', 420, 0.5, 'cebola-bacon-crisps'], ['zp-queijo', 'Queijo prato', 422, 0.32, 'queijo-prato'], ['zp-carne', CF, 411, 0.72, 'contra-file'], ['zp-pao-base', 'Base de brioche com geleia de pimenta', 419, 1, 'geleia-pimenta']], acompanha: ['molho-chef'] },
     5558516: { camadas: [['cb-pao-topo', B, 413, 0.85, 'pao-brioche'], ['cb-bacon', 'Crispy de bacon', 462, 0.5, 'crispy-bacon'], ['cb-bacon-crisps', 'Crispy de bacon', 420, 0.5, 'crispy-bacon'], ['cb-cheddar', 'Cheddar', 430, 0.42, 'cheddar'], ['cb-carne', CF, 411, 0.72, 'contra-file'], ['cb-pao-base', BB, 419, 1, 'pao-brioche-base']], acompanha: ['molho-chef'] },
     5558515: { camadas: [['bc-pao-topo', 'Pão australiano', 411, 0.85, 'pao-australiano'], ['bc-bacon', 'Crispy de bacon', 469, 0.5, 'crispy-bacon'], ['bc-bacon-cheddar', 'Crispy de bacon e cheddar', 439, 0.6, 'cheddar'], ['bc-carne', CF, 419, 0.72, 'contra-file'], ['bc-cebola-caramelizada', 'Cebola caramelizada', 425, 0.55, null], ['bc-pao-base', 'Base do pão', 428, 1, 'pao-brioche-base']], acompanha: ['molho-chef'] },
     5558519: { camadas: [['bba-pao-topo', B, 560, 0.85, 'pao-brioche'], ['bba-bacon', 'Crispy de bacon', 530, 0.5, 'crispy-bacon'], ['bba-queijo', 'Queijo prato', 579, 0.32, 'queijo-prato'], ['bba-carne', CF, 554, 0.72, 'contra-file'], ['bba-pao-base', 'Base de brioche com molho especial do chef', 579, 1, 'molho-chef']] },
     5558518: { camadas: [['bh-pao-topo', B, 558, 0.85, 'pao-brioche'], ['bh-alface', 'Alface americana', 601, 0.45, 'alface'], ['bh-cebola', 'Cebola roxa', 555, 0.45, 'cebola-roxa'], ['bh-carne-queijo', CF + ' com queijo prato', 550, 0.78, 'contra-file'], ['bh-pao-base', BB, 579, 1, 'pao-brioche-base']], acompanha: ['molho-chef'] },
     5558517: { camadas: [['mg-pao-topo', B, 467, 0.85, 'pao-brioche'], ['mg-molho-gorgonzola', 'Molho gorgonzola', 459, 0.4, 'molho-gorgonzola'], ['mg-bacon', 'Crispy de bacon', 472, 0.5, 'crispy-bacon'], ['mg-queijo', 'Queijo prato', 438, 0.35, 'queijo-prato'], ['mg-carne', CF, 467, 0.72, 'contra-file'], ['mg-alface', 'Alface americana', 516, 0.45, 'alface'], ['mg-cebola', 'Cebola roxa', 463, 0.45, 'cebola-roxa'], ['mg-pao-base', BB, 465, 1, 'pao-brioche-base']], acompanha: ['molho-chef'] },
-    5558521: { camadas: [['fu-pao-topo', 'Pão de brioche com molho especial', 412, 0.85, 'pao-brioche'], ['fu-onion-rings', 'Onion rings', 430, 0.55, 'onion-rings'], ['fu-queijo', 'Queijo prato com barbecue', 436, 0.3, 'barbecue'], ['fu-costela', 'Costela grill 150 g', 410, 0.72, 'costela'], ['fu-pao-base', BB, 419, 1, 'pao-brioche-base']] },
+    5558521: { camadas: [['fu-pao-topo', 'Pão de brioche com molho especial', 412, 0.85, 'pao-brioche'], ['fu-onion-rings', 'Onion rings', 430, 0.55, 'onion-rings'], ['fu-queijo', 'Queijo prato com barbecue', 436, 0.3, 'barbecue'], ['fu-costela', 'Costela grelhada 150 g', 410, 0.72, 'costela'], ['fu-pao-base', BB, 419, 1, 'pao-brioche-base']] },
     5558520: { camadas: [['hbc-pao-topo', B, 413, 0.85, 'pao-brioche'], ['hbc-alface', 'Alface americana', 438, 0.45, 'alface'], ['hbc-cebola', 'Cebola roxa', 416, 0.45, 'cebola-roxa'], ['hbc-queijo', 'Queijo prato', 419, 0.32, 'queijo-prato'], ['hbc-carne', CF, 417, 0.72, 'contra-file'], ['hbc-pao-base', BB, 423, 1, 'pao-brioche-base']], tambem: ['crispy-bacon'], acompanha: ['molho-chef'] },
     5558524: { camadas: [['ss-pao-topo', B, 439, 0.85, 'pao-brioche'], ['ss-shitake', 'Shitake', 446, 0.55, 'shitake'], ['ss-queijo', 'Queijo prato', 428, 0.32, 'queijo-prato'], ['ss-alface', 'Alface', 475, 0.45, 'alface'], ['ss-cebola', 'Cebola roxa', 413, 0.45, 'cebola-roxa'], ['ss-pao-base', BB, 419, 1, 'pao-brioche-base']] },
     5558523: { camadas: [['sb-pao-topo', B, 415, 0.88, 'pao-brioche'], ['sb-bacon', 'Bacon', 417, 0.5, 'bacon'], ['sb-carne-queijo-1', CF + ' com queijo', 425, 0.8, 'contra-file'], ['sb-carne-queijo-2', CF + ' com queijo', 413, 0.82, 'contra-file'], ['sb-carne-3', CF, 411, 0.82, 'contra-file'], ['sb-carne-4', CF, 411, 0.82, 'contra-file'], ['sb-pao-base', 'Base de brioche com molho especial do chef', 417, 1, 'molho-chef']] },

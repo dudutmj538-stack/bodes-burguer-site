@@ -133,14 +133,13 @@
 .item__mais { color: var(--tinta); box-shadow: inset 0 0 0 1px var(--linha-clara); }
 .item__mais:hover { background: var(--amarelo); }
 
-/* Sem foto no cardápio de referência: bloco tipográfico sinalizado */
+/* Produto ainda sem foto: logo da loja sobre fundo escuro */
 .produto__foto--sem-foto, .item__foto--sem-foto {
-  display: grid; place-content: center; text-align: center; gap: 4px;
-  background: repeating-linear-gradient(135deg, var(--amarelo) 0 14px, #f4cf3a 14px 28px);
-  color: var(--tinta);
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, #1d2633, #0c1017);
 }
-.item__foto--sem-foto span, .produto__foto--sem-foto span { font-family: var(--fonte-titulo); font-weight: 800; font-size: 1.6rem; line-height: 1; }
-.item__foto--sem-foto small, .produto__foto--sem-foto small { font-size: 0.55rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.produto__foto--sem-foto img, .item__foto--sem-foto img { width: 62% !important; height: auto !important; object-fit: contain !important; }
+.sem-foto-logo { object-fit: contain !important; padding: 12%; background: #0c1017; }
 
 /* ----- Busca no cardápio ----- */
 .busca-cardapio { margin-top: calc(var(--e-6) * -1); margin-bottom: var(--e-5); }

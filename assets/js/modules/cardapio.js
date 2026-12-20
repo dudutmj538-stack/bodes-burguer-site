@@ -25,7 +25,8 @@
   function foto(p, classe) {
     const u = Site.util;
     if (!p.foto) {
-      return `<div class="${classe} ${classe}--sem-foto" aria-hidden="true"><span>${u.escapar(iniciais(p.nome))}</span><small>Foto a enviar</small></div>`;
+      // Produto ainda sem foto: mostra a logo da loja
+      return `<div class="${classe} ${classe}--sem-foto" aria-hidden="true"><img src="assets/img/marca/logo-256.webp" alt="" loading="lazy" decoding="async" width="256" height="256"></div>`;
     }
     return `<div class="${classe}"><img src="${p.foto}" alt="${u.escapar(p.nome)}" loading="lazy" decoding="async" width="500" height="500"></div>`;
   }

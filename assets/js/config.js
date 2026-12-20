@@ -1,6 +1,5 @@
 /*
- * Dados da loja. Fonte: cardápio público da Bode's Burguer no InstaDelivery
- * (consultado em 29/11/2026). Edite apenas este arquivo para atualizar.
+ * Dados da loja. Edite apenas este arquivo para atualizar.
  */
 window.Site = window.Site || {};
 
@@ -12,10 +11,9 @@ window.Site.config = {
   whatsapp: '5524999759304',
   whatsappExibicao: '(24) 99975-9304',
 
-  // Modo demonstração: o pedido não é enviado direto para o número da loja.
-  // O WhatsApp abre com a mensagem pronta para o cliente escolher o contato.
-  // Troque para false quando a loja autorizar o uso do site.
-  modoDemonstracao: true,
+  // true = o WhatsApp abre sem destinatário (só para testes). Em produção fica false:
+  // o pedido vai para o WhatsApp da loja acima.
+  modoDemonstracao: false,
 
   instagram: 'bodesburguer_bn',
 
@@ -39,7 +37,7 @@ window.Site.config = {
     'Cartão de Crédito - Maquininha'
   ],
 
-  // Taxa de entrega por bairro (valores do cardápio de referência)
+  // Taxa de entrega por bairro
   bairros: [
     ['9 de abril', 25], ['Ano Bom', 6], ['Apóstolo Paulo', 7], ['Bairro de Fátima', 7], ['Boa Sorte', 7],
     ['Bom pastor', 6], ['Centro', 5], ['Colônia (começo)', 8], ['Colônia (Final)', 10], ['conforto', 15],
