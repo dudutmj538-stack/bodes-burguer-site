@@ -1,0 +1,30 @@
+{
+  "regions": [
+    "gru1"
+  ],
+  "rewrites": [
+    {
+      "source": "/assets/js/dados/cardapio-loja.js",
+      "destination": "/api/index?r=__cardapio-loja"
+    },
+    {
+      "source": "/assets/img/produtos/loja-:nome.jpg",
+      "destination": "/api/index?r=__foto&nome=:nome"
+    },
+    {
+      "source": "/api/:rota*",
+      "destination": "/api/index?r=:rota*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/painel.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

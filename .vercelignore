@@ -9,9 +9,15 @@ PROMPTS-INGREDIENTES.md
 assets/img/ingredientes/*.png
 assets/img/ingredientes/gerados/
 
-# Fotos originais (o site usa as versões .webp); as fotos novas enviadas pelo painel (loja-*) continuam
+# Fotos originais (o site usa as versões .webp). Na Vercel, as fotos enviadas pelo painel (loja-*.jpg)
+# ficam no banco de dados e são servidas pela função api/index.js.
 assets/img/produtos/*.jpg
 assets/img/produtos/*.png
-!assets/img/produtos/loja-*.jpg
 assets/img/preparo/*.jpg
 assets/img/marca/capa.png
+
+# Na Vercel, as mudanças do cardápio vêm do banco (api/index.js); o arquivo local é só para o servidor do PC
+assets/js/dados/cardapio-loja.js
+
+# Lista de contatos (fica só no PC)
+prospeccao/

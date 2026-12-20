@@ -8,3 +8,12 @@ clientes/
 *.tmp
 Thumbs.db
 desktop.ini
+
+# Lista de contatos (fica só no PC)
+prospeccao/
+
+# Pacotes instalados pelo npm (a Vercel instala sozinha)
+node_modules/
+
+# Lista de contatos da prospecção (fica só no PC)
+prospeccao/

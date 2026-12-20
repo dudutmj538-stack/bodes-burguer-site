@@ -1,0 +1,7 @@
+{
+  "name": "bodes-burguer-site",
+  "private": true,
+  "description": "Site e painel da Bode's Burguer. A pasta api/ roda na Vercel com o banco do Supabase.",
+  "engines": { "node": ">=18" },
+  "dependencies": { "pg": "^8.13.0" }
+}

@@ -26,7 +26,7 @@
       r = await fetch('api/loja/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ascii({ ...dados, token: P.token }), cache: 'no-store' });
     } catch (e) { throw Object.assign(new Error('Sem conexão com o servidor da loja'), { semServidor: true }); }
     const tipo = r.headers.get('content-type') || '';
-    if (!tipo.includes('json')) throw Object.assign(new Error('O painel precisa do servidor do site ligado (servidor.ps1 ou servidor-rede.ps1).'), { semServidor: true });
+    if (!tipo.includes('json')) throw Object.assign(new Error('Sem conexão com o servidor da loja. Confira a internet e tente de novo.'), { semServidor: true });
     const j = await r.json();
     if (!r.ok) {
       if (r.status === 401 && rota !== 'entrar') P.sairLocal();

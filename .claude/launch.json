@@ -1,11 +1,109 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "site",
-      "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "ferramentas/servidor.ps1", "-Port", "5577", "-NaoAbrir", "-Ferramentas"],
-      "port": 5577
-    }
-  ]
+﻿{
+    "version":  "0.0.1",
+    "configurations":  [
+                           {
+                               "name":  "site",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "ferramentas/servidor.ps1",
+                                                   "-Port",
+                                                   "5577",
+                                                   "-NaoAbrir",
+                                                   "-Ferramentas"
+                                               ],
+                               "port":  5577
+                           },
+                           {
+                               "name":  "site-advogado",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/Site advogado/site/servidor.ps1",
+                                                   "-Port",
+                                                   "5588",
+                                                   "-NaoAbrir"
+                                               ],
+                               "port":  5588
+                           },
+                           {
+                               "name":  "prospeccao",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/Prospeccao/servidor.ps1",
+                                                   "-Port",
+                                                   "5599",
+                                                   "-NaoAbrir"
+                                               ],
+                               "port":  5599
+                           },
+                           {
+                               "name":  "sistema-vendas",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/sistema vendas/servidor.ps1",
+                                                   "-NaoAbrir"
+                                               ],
+                               "port":  5599
+                           },
+                           {
+                               "name":  "curriculos",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/Curriculo e LinkedIn/Vagas 02-12/fonte/servir-pdf.ps1",
+                                                   "-Port",
+                                                   "5611"
+                                               ],
+                               "port":  5611
+                           },
+                           {
+                               "name":  "barbearia",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/barbearia/servidor.ps1",
+                                                   "-Port",
+                                                   "5622",
+                                                   "-NaoAbrir"
+                                               ],
+                               "port":  5622
+                           },
+                           {
+                               "name":  "privatt",
+                               "runtimeExecutable":  "powershell",
+                               "runtimeArgs":  [
+                                                   "-NoProfile",
+                                                   "-ExecutionPolicy",
+                                                   "Bypass",
+                                                   "-File",
+                                                   "C:/Users/Dell/Documents/hot/servidor.ps1",
+                                                   "-Port",
+                                                   "5633",
+                                                   "-NaoAbrir",
+                                                   "-Ferramentas"
+                                               ],
+                               "port":  5633
+                           }
+                       ]
 }
