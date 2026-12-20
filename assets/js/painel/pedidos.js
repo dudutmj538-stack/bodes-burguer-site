@@ -24,6 +24,37 @@
   let filtro = 'ativos';
   let busca = '';
   let som = localStorage.getItem('bodes-loja-som') !== 'nao';
+  let avisar = localStorage.getItem('bodes-loja-avisar') !== 'nao';
+
+  /* ---------- Aviso ao cliente pelo WhatsApp ----------
+   * Ao mudar a etapa (Começar preparo / Saiu para entrega / Pronto para retirar), abre o WhatsApp
+   * do cliente com a mensagem pronta. A loja só toca em "Enviar".
+   * Pedido de balcão (cliente está na loja) e pedido sem celular não geram aviso. */
+  function mensagemCliente(p, status) {
+    const cfg = window.Site.config || {};
+    const loja = cfg.nome || 'a loja';
+    const nome = String(p.cliente || '').trim().split(/\s+/)[0];
+    const oi = nome ? `Olá, ${nome}!` : 'Olá!';
+    const num = p.numero ? ` ${p.numero}` : '';
+    if (status === 'preparo') return `${oi} Aqui é da ${loja} 🍔\nSeu pedido${num} já está sendo preparado. Avisamos assim que ${retirada(p) ? 'estiver pronto' : 'sair para entrega'}!`;
+    if (status === 'saiu') return `${oi} Seu pedido${num} da ${loja} saiu para entrega 🛵\nJá já chega aí. Bom apetite!`;
+    if (status === 'pronto') {
+      const end = cfg.endereco ? ` em ${cfg.endereco.linha1}` : '';
+      return `${oi} Seu pedido${num} da ${loja} está pronto para retirada${end} ✅\nTe esperamos!`;
+    }
+    return '';
+  }
+  function telefoneCliente(p) {
+    let tel = String(p.telefone || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (tel.startsWith('55') && tel.length >= 12) tel = tel.slice(2);
+    return tel.length >= 10 && tel.length <= 11 ? '55' + tel : '';
+  }
+  function linkAviso(p, status) {
+    if (!avisar || !p || p.tipo === 'balcao') return '';
+    const tel = telefoneCliente(p);
+    const msg = mensagemCliente(p, status);
+    return tel && msg ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}` : '';
+  }
   let timer = null;
 
   P.pedidos = () => pedidos;
@@ -151,13 +182,33 @@
         if (!pag) return;
         if (pag.pago && !(await salvarPagamento(p, pag))) return;
       }
+      const aviso = linkAviso(p, status);
+      // WhatsApp da loja conectado (Evolution): o servidor manda a mensagem sozinho.
+      // Senão, a aba do WhatsApp abre já no clique (o navegador bloqueia se abrir depois) com a mensagem pronta.
+      const automatico = !!(aviso && P.whats && P.whats.conectado);
+      const janela = aviso && !automatico ? window.open('', '_blank') : null;
       mudar.disabled = true;
       try {
-        await P.api('status', { id: card.dataset.pnId, status });
+        const r = await P.api('status', { id: card.dataset.pnId, status, aviso: aviso ? mensagemCliente(p, status) : '' });
         if (p) p.status = status;
         render();
-        P.avisar(`Pedido ${p ? p.numero : ''}: ${ETAPAS[status].nome}`);
-      } catch (err) { mudar.disabled = false; P.avisar('Não foi possível atualizar: ' + err.message); }
+        const etapa = `Pedido ${p ? p.numero : ''}: ${ETAPAS[status].nome}`;
+        if (automatico && r.whats === 'enviado') {
+          P.avisar(`${etapa}. Cliente avisado no WhatsApp ✅`);
+        } else if (automatico) {
+          P.avisarComLink(`${etapa}. Não consegui avisar o cliente automaticamente.`, 'Abrir WhatsApp', aviso);
+        } else if (aviso) {
+          if (janela && !janela.closed) janela.location.href = aviso;
+          else window.location.href = aviso; // navegador bloqueou a aba nova: abre o WhatsApp aqui mesmo
+          P.avisar(`${etapa}. Toque em Enviar no WhatsApp para avisar o cliente.`);
+        } else {
+          P.avisar(etapa);
+        }
+      } catch (err) {
+        if (janela) janela.close();
+        mudar.disabled = false;
+        P.avisar('Não foi possível atualizar: ' + err.message);
+      }
       return;
     }
     if (e.target.closest('[data-pn-imprimir]') && card) { P.imprimir(pedidos.find((x) => x.id === card.dataset.pnId)); return; }
@@ -203,6 +254,19 @@
     b.textContent = som ? 'Som ligado' : 'Som desligado';
     b.setAttribute('aria-pressed', String(som));
   }
+  function atualizarAvisar() {
+    const b = P.el('[data-pn-avisar]');
+    if (!b) return;
+    b.textContent = avisar ? 'Avisar cliente: sim' : 'Avisar cliente: não';
+    b.setAttribute('aria-pressed', String(avisar));
+  }
+  const botaoAvisar = P.el('[data-pn-avisar]');
+  if (botaoAvisar) botaoAvisar.addEventListener('click', () => {
+    avisar = !avisar;
+    localStorage.setItem('bodes-loja-avisar', avisar ? 'sim' : 'nao');
+    atualizarAvisar();
+    P.avisar(avisar ? 'O cliente será avisado no WhatsApp a cada etapa.' : 'Avisos ao cliente desligados.');
+  });
   P.el('[data-pn-som]').addEventListener('click', () => {
     som = !som;
     localStorage.setItem('bodes-loja-som', som ? 'sim' : 'nao');
@@ -213,6 +277,7 @@
   // Os pedidos atualizam sempre (mesmo em outra aba do painel), para o aviso tocar
   P.aoEntrar.push(() => {
     atualizarSom();
+    atualizarAvisar();
     carregar();
     clearInterval(timer);
     timer = setInterval(carregar, INTERVALO);

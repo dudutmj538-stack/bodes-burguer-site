@@ -4,7 +4,8 @@
  *
  *   POST /api/entrar | conta | salvar | sair | pedido          (contas e pedidos dos clientes)
  *   POST /api/loja/estado | entrar | sair | pedidos | clientes |
- *        pedido-manual | cardapio | foto | atualizar | status   (painel da loja)
+ *        pedido-manual | cardapio | foto | atualizar | status |
+ *        vendas | whats                                         (painel da loja)
  *   GET  /assets/js/dados/cardapio-loja.js  -> mudanças do cardápio salvas pelo painel
  *   GET  /assets/img/produtos/loja-NOME.jpg -> fotos enviadas pelo painel
  *
@@ -75,10 +76,71 @@ const db = {
   async contas() { return q('select telefone, reg from bodes.contas'); },
   async pedido(id) { const r = await q('select pedido from bodes.pedidos where id = $1', [id]); return r[0] ? r[0].pedido : null; },
   async salvarPedido(p) { await q('insert into bodes.pedidos (id, recebido_em, pedido) values ($1, $2, $3) on conflict (id) do update set pedido = excluded.pedido', [p.id, Number(p.recebidoEm) || 0, JSON.stringify(p)]); },
+  // Painel ao vivo: pedidos em andamento + os dos últimos dias (o histórico completo fica no relatório de vendas)
+  async pedidosRecentes(dias) {
+    const desde = Date.now() - dias * 86400000;
+    return (await q("select pedido from bodes.pedidos where recebido_em >= $1 or pedido->>'status' in ('novo','preparo','saiu','pronto') order by recebido_em, id", [desde])).map((r) => r.pedido);
+  },
+  async pedidosEntre(de, ate) { return (await q('select pedido from bodes.pedidos where recebido_em between $1 and $2 order by recebido_em, id', [de, ate])).map((r) => r.pedido); },
   async pedidos() { return (await q('select pedido from bodes.pedidos order by recebido_em, id')).map((r) => r.pedido); },
   async config(chave) { const r = await q('select valor from bodes.config where chave = $1', [chave]); return r[0] ? r[0].valor : null; },
   async salvarConfig(chave, valor) { await q('insert into bodes.config (chave, valor) values ($1, $2) on conflict (chave) do update set valor = excluded.valor', [chave, valor]); }
 };
+
+/* ---------- WhatsApp automático (Evolution API) ----------
+ * Opcional. Com estas variáveis na Vercel, o painel mostra o QR code para a loja conectar o WhatsApp
+ * e os avisos ao cliente ("em preparo", "saiu", "pronto") saem sozinhos:
+ *   EVOLUTION_URL        endereço do servidor da Evolution (ex.: https://evolution-xxx.up.railway.app)
+ *   EVOLUTION_KEY        chave da Evolution (AUTHENTICATION_API_KEY do servidor)
+ *   EVOLUTION_INSTANCIA  nome da conexão (padrão: bodes-burguer)
+ * Sem elas, o painel continua abrindo o WhatsApp com a mensagem pronta para a loja tocar em Enviar.
+ */
+const evo = {
+  configurado: () => !!(process.env.EVOLUTION_URL && process.env.EVOLUTION_KEY),
+  instancia: () => process.env.EVOLUTION_INSTANCIA || 'bodes-burguer',
+  async chamar(metodo, caminho, corpo) {
+    const base = String(process.env.EVOLUTION_URL).replace(/\/+$/, '');
+    const r = await fetch(base + caminho, {
+      method: metodo,
+      headers: { apikey: process.env.EVOLUTION_KEY, 'Content-Type': 'application/json' },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: AbortSignal.timeout(9000)
+    });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j };
+  },
+  async estado() {
+    const r = await this.chamar('GET', '/instance/connectionState/' + encodeURIComponent(this.instancia()));
+    if (r.status === 404) return 'inexistente';
+    const s = (r.j && (r.j.instance && r.j.instance.state)) || r.j.state;
+    return s || (r.ok ? 'close' : 'erro');
+  },
+  async conectar() {
+    let est = await this.estado();
+    if (est === 'open') return { estado: 'open' };
+    if (est === 'inexistente') {
+      const c = await this.chamar('POST', '/instance/create', { instanceName: this.instancia(), qrcode: true, integration: 'WHATSAPP-BAILEYS' });
+      if (!c.ok) throw new Error('A Evolution não criou a conexão (' + c.status + ')');
+      const qr0 = c.j && c.j.qrcode && c.j.qrcode.base64;
+      if (qr0) return { estado: 'connecting', qr: qr0 };
+    }
+    const r = await this.chamar('GET', '/instance/connect/' + encodeURIComponent(this.instancia()));
+    const qr = r.j && (r.j.base64 || (r.j.qrcode && r.j.qrcode.base64));
+    if (!qr) { est = await this.estado(); return { estado: est }; }
+    return { estado: 'connecting', qr: String(qr).startsWith('data:') ? qr : 'data:image/png;base64,' + qr };
+  },
+  async desconectar() { await this.chamar('DELETE', '/instance/logout/' + encodeURIComponent(this.instancia())); return { estado: 'close' }; },
+  async enviar(numero, texto) {
+    const r = await this.chamar('POST', '/message/sendText/' + encodeURIComponent(this.instancia()), { number: numero, text: texto });
+    return r.ok;
+  }
+};
+// Celular do pedido no formato do WhatsApp (55 + DDD + número); vazio se não der para usar
+function numeroWhats(tel) {
+  let n = String(tel || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (n.startsWith('55') && n.length >= 12) n = n.slice(2);
+  return n.length >= 10 && n.length <= 11 ? '55' + n : '';
+}
 
 /* ---------- Utilidades ---------- */
 const hashSenha = (tel, senha) => crypto.createHash('sha256').update(`bodes:${tel}:${senha}`, 'utf8').digest('hex');
@@ -166,7 +228,7 @@ async function tratarLoja(rota, d) {
   if (!logado) return erro(401, 'Entre com a senha da loja');
 
   switch (rota) {
-    case 'pedidos': return ok({ pedidos: await db.pedidos() });
+    case 'pedidos': return ok({ pedidos: await db.pedidosRecentes(3) });
 
     case 'clientes': {
       const mapa = new Map();
@@ -236,7 +298,32 @@ async function tratarLoja(rota, d) {
       p.status = st;
       p.atualizadoEm = agora();
       await db.salvarPedido(p);
-      return ok({ ok: true });
+      // Aviso automático ao cliente (só com a Evolution conectada; o número é sempre o do pedido salvo)
+      let whats = 'desligado';
+      const texto = String(d.aviso || '').slice(0, 1000).trim();
+      const numero = numeroWhats(p.telefone);
+      if (texto && numero && p.tipo !== 'balcao' && evo.configurado()) {
+        try { whats = (await evo.enviar(numero, texto)) ? 'enviado' : 'falhou'; } catch (e) { whats = 'falhou'; }
+      }
+      return ok({ ok: true, whats });
+    }
+
+    case 'vendas': {
+      const de = Number(d.de), ate = Number(d.ate);
+      if (!(de > 0) || !(ate >= de) || ate - de > 400 * 86400000) return erro(400, 'Periodo invalido');
+      return ok({ pedidos: await db.pedidosEntre(de, ate) });
+    }
+
+    case 'whats': {
+      if (!evo.configurado()) return ok({ configurado: false });
+      try {
+        const acao = String(d.acao || 'estado');
+        if (acao === 'conectar') return ok({ configurado: true, ...(await evo.conectar()) });
+        if (acao === 'desconectar') return ok({ configurado: true, ...(await evo.desconectar()) });
+        return ok({ configurado: true, estado: await evo.estado() });
+      } catch (e) {
+        return ok({ configurado: true, estado: 'erro', erro: 'Não foi possível falar com o servidor do WhatsApp (Evolution).' });
+      }
     }
   }
   return erro(404, 'Rota desconhecida');

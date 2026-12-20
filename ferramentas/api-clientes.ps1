@@ -240,6 +240,15 @@ function Tratar-Loja([string]$rota, $d) {
       Gravar-Json $script:ArqPedidos $lista
       return @{ status = 200; corpo = '{"ok":true}' }
     }
+    # Relatório de vendas de um período (de/até em milissegundos)
+    'api/loja/vendas' {
+      $de = [double]$d.de; $ate = [double]$d.ate
+      if ($de -le 0 -or $ate -lt $de) { return @{ status = 400; corpo = '{"erro":"Periodo invalido"}' } }
+      $lista = @(Ler-Json $script:ArqPedidos | Where-Object { $_ } | Where-Object { $q = [double]$(if ($_.recebidoEm) { $_.recebidoEm } else { $_.data }); $q -ge $de -and $q -le $ate })
+      return @{ status = 200; corpo = "{""pedidos"":$(Para-Json @($lista))}" }
+    }
+    # WhatsApp automático (Evolution) só existe no site online
+    'api/loja/whats' { return @{ status = 200; corpo = '{"configurado":false}' } }
     'api/loja/status' {
       $st = [string]$d.status
       if ($script:StatusValidos -notcontains $st) { return @{ status = 400; corpo = '{"erro":"Status invalido"}' } }

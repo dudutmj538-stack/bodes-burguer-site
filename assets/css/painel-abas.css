@@ -178,3 +178,31 @@ body.pn-travado { overflow: hidden; }
   .pn-cl-item { grid-template-columns: 40px minmax(0, 1fr) auto; }
   .pn-cl-item__numeros { display: none; }
 }
+
+/* ---------- Aba Vendas ---------- */
+.pn-vd-barra { flex-wrap: wrap; }
+.pn-vd-datas { display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; }
+.pn-vd-datas label { display: flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--cinza); }
+.pn-vd-datas .pn-input { height: 38px; padding: 0 10px; width: auto; color-scheme: dark; }
+.pn-vd-titulo { margin: 0; }
+.pn-vd-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+.pn-vd-caixa { padding: var(--e-4) var(--e-5); border-radius: var(--raio-md); background: var(--fundo-2); box-shadow: inset 0 0 0 1px var(--linha); min-width: 0; }
+.pn-vd-caixa--largo { grid-row: auto; }
+.pn-vd-caixa h3 { font-size: 1rem; margin-bottom: var(--e-3); }
+.pn-vd-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--e-3); padding: 8px 0; border-bottom: 1px dashed var(--linha); font-size: var(--t-sm); }
+.pn-vd-linha:last-child { border-bottom: 0; }
+.pn-vd-linha span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-vd-linha b { font-family: var(--fonte-titulo); white-space: nowrap; }
+.pn-vd-linha small { grid-column: 1 / -1; color: var(--cinza); font-size: var(--t-xs); }
+.pn-vd-barrinha { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--fundo-3); overflow: hidden; }
+.pn-vd-barrinha i { display: block; height: 100%; border-radius: 3px; background: var(--amarelo); }
+@media (max-width: 860px) { .pn-vd-grade { grid-template-columns: 1fr; } .pn-vd-caixa--largo { grid-row: auto; } }
+
+/* ---------- WhatsApp da loja ---------- */
+.pn-whats-botao.is-conectado { color: #4ade80; box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.5); }
+.pn-wa { text-align: center; justify-items: center; }
+.pn-wa p { max-width: 46ch; color: var(--cinza); font-size: var(--t-sm); }
+.pn-wa strong.pn-wa__estado { font-family: var(--fonte-titulo); font-size: 1.3rem; }
+.pn-wa img { width: 260px; height: 260px; border-radius: var(--raio-sm); background: #fff; padding: 8px; }
+.pn-wa ol { text-align: left; color: var(--cinza); font-size: var(--t-sm); padding-left: 1.2em; display: grid; gap: 4px; }
+.pn-aviso a { color: var(--tinta); font-weight: 700; margin-left: 8px; text-decoration: underline; }

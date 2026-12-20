@@ -45,10 +45,13 @@
         <button type="button" data-pn-aba="balcao">Balcão</button>
         <button type="button" data-pn-aba="cardapio">Cardápio</button>
         <button type="button" data-pn-aba="clientes">Clientes</button>
+        <button type="button" data-pn-aba="vendas">Vendas</button>
       </nav>
       <div class="pn-topo__acoes">
         <span class="pn-ao-vivo" data-pn-ao-vivo><i></i>Ao vivo</span>
         <button class="pn-topo__botao" type="button" data-pn-som aria-pressed="true">Som ligado</button>
+        <button class="pn-topo__botao pn-whats-botao" type="button" data-wa-abrir title="Conectar o WhatsApp da loja para os avisos irem sozinhos">WhatsApp</button>
+        <button class="pn-topo__botao" type="button" data-pn-avisar aria-pressed="true" title="Ao mudar a etapa do pedido, abre o WhatsApp do cliente com a mensagem pronta">Avisar cliente: sim</button>
         <button class="pn-topo__botao" type="button" data-pn-sair>Sair</button>
       </div>
     </header>
@@ -199,6 +202,55 @@
       </div>
       <div class="pn-cl-lista" data-cl-lista></div>
     </main>
+
+    <!-- ===== Aba: Vendas ===== -->
+    <main class="pn-conteudo" data-pn-tela="vendas" hidden>
+      <div class="pn-bl-topo">
+        <div>
+          <h2 class="pn-titulo">Vendas</h2>
+          <p class="pn-sub">Faturamento e o que mais vendeu em qualquer dia ou período. Pedidos cancelados não entram no faturamento.</p>
+        </div>
+      </div>
+      <div class="pn-barra pn-vd-barra">
+        <nav class="pn-filtros" aria-label="Escolher período" data-vd-periodos>
+          <button type="button" data-vd-periodo="hoje" class="is-ativo">Hoje</button>
+          <button type="button" data-vd-periodo="ontem">Ontem</button>
+          <button type="button" data-vd-periodo="7">7 dias</button>
+          <button type="button" data-vd-periodo="30">30 dias</button>
+          <button type="button" data-vd-periodo="mes">Este mês</button>
+          <button type="button" data-vd-periodo="mes-passado">Mês passado</button>
+        </nav>
+        <form class="pn-vd-datas" data-vd-datas>
+          <label>De <input class="pn-input" type="date" name="de" required></label>
+          <label>Até <input class="pn-input" type="date" name="ate" required></label>
+          <button class="pn-mini" type="submit">Ver</button>
+        </form>
+      </div>
+      <p class="pn-sub pn-vd-titulo" data-vd-titulo></p>
+      <section class="pn-numeros" aria-label="Resumo do período">
+        <div class="pn-numero"><span>Pedidos</span><strong data-vd-n="pedidos">0</strong></div>
+        <div class="pn-numero pn-numero--destaque"><span>Faturamento</span><strong data-vd-n="faturamento">R$ 0,00</strong></div>
+        <div class="pn-numero"><span>Ticket médio</span><strong data-vd-n="ticket">R$ 0,00</strong></div>
+        <div class="pn-numero"><span>Cancelados</span><strong data-vd-n="cancelados">0</strong></div>
+      </section>
+      <div class="pn-vd-grade">
+        <section class="pn-vd-caixa pn-vd-caixa--largo"><h3>Mais vendidos</h3><div data-vd-produtos></div></section>
+        <section class="pn-vd-caixa"><h3>Por dia</h3><div data-vd-dias></div></section>
+        <section class="pn-vd-caixa"><h3>Formas de pagamento</h3><div data-vd-pagamentos></div></section>
+        <section class="pn-vd-caixa"><h3>Como pediram</h3><div data-vd-origem></div></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= WhatsApp da loja (Evolution) ================= -->
+  <div class="pn-modal" data-wa-modal hidden>
+    <div class="pn-modal__caixa">
+      <header class="pn-modal__topo">
+        <h2>WhatsApp da loja</h2>
+        <button class="pn-mini" type="button" data-wa-fechar>Fechar</button>
+      </header>
+      <div class="pn-modal__corpo pn-wa" data-wa-corpo></div>
+    </div>
   </div>
 
   <!-- ================= Editar produto ================= -->
@@ -253,6 +305,8 @@
   <script src="assets/js/painel/balcao.js"></script>
   <script src="assets/js/painel/cardapio.js"></script>
   <script src="assets/js/painel/clientes.js"></script>
+  <script src="assets/js/painel/vendas.js"></script>
+  <script src="assets/js/painel/whats.js"></script>
   <script src="assets/js/painel/inicio.js"></script>
 </body>
 </html>
