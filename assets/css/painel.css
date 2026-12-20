@@ -114,3 +114,7 @@
 .pn-entrar__loja { font-size: .9rem; color: var(--cinza, #9aa6b2); margin: -4px 0 10px; }
 .pn-entrar__loja strong { color: var(--tinta, #f3eee6); }
 .pn-link { background: none; border: 0; color: var(--amarelo, #f2c230); cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+
+/* Botão de avisar o cliente no WhatsApp (verde) */
+.pn-mini--whats { color: #25d366; box-shadow: inset 0 0 0 1px rgba(37,211,102,.45); }
+.pn-mini--whats:hover { background: rgba(37,211,102,.12); }

@@ -19,7 +19,7 @@ window.Site.cidades = {
     // true = o WhatsApp abre sem destinatário (só para testes). Em produção fica false.
     modoDemonstracao: false,
 
-    instagram: 'bodesburguer_bn',
+    instagram: 'bodes_burguer_',
 
     endereco: {
       linha1: 'R. Dr. Mario Ramos, Centro',
@@ -67,7 +67,7 @@ window.Site.cidades = {
 
     modoDemonstracao: false,
 
-    instagram: 'bodesburguer_bn',
+    instagram: 'bodes_burguer_',
 
     endereco: {
       linha1: 'R. Pedro José Nader, 25 - Centro',

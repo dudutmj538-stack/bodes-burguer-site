@@ -23,8 +23,7 @@
   let conhecidos = null;
   let filtro = 'ativos';
   let busca = '';
-  let som = localStorage.getItem('bodes-loja-som') !== 'nao';
-  let avisar = localStorage.getItem('bodes-loja-avisar') !== 'nao';
+  const avisar = true; // o cliente é sempre avisado (abre o WhatsApp com a mensagem pronta)
 
   /* ---------- Aviso ao cliente pelo WhatsApp ----------
    * Ao mudar a etapa (Começar preparo / Saiu para entrega / Pronto para retirar), abre o WhatsApp
@@ -36,6 +35,7 @@
     const nome = String(p.cliente || '').trim().split(/\s+/)[0];
     const oi = nome ? `Olá, ${nome}!` : 'Olá!';
     const num = p.numero ? ` ${p.numero}` : '';
+    if (status === 'novo') return `${oi} Recebemos o seu pedido${num} na ${loja} ✅\nJá vamos preparar. Qualquer coisa, é só chamar por aqui!`;
     if (status === 'preparo') return `${oi} Aqui é da ${loja} 🍔\nSeu pedido${num} já está sendo preparado. Avisamos assim que ${retirada(p) ? 'estiver pronto' : 'sair para entrega'}!`;
     if (status === 'saiu') return `${oi} Seu pedido${num} da ${loja} saiu para entrega 🛵\nJá já chega aí. Bom apetite!`;
     if (status === 'pronto') {
@@ -50,10 +50,19 @@
     return tel.length >= 10 && tel.length <= 11 ? '55' + tel : '';
   }
   function linkAviso(p, status) {
-    if (!avisar || !p || p.tipo === 'balcao') return '';
+    if (!p || p.tipo === 'balcao') return '';
     const tel = telefoneCliente(p);
     const msg = mensagemCliente(p, status);
     return tel && msg ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}` : '';
+  }
+  // Botão WhatsApp do cartão: abre a conversa do cliente com a mensagem pronta da etapa atual
+  function linkWhatsCartao(p) {
+    const link = linkAviso(p, p.status);
+    if (link) return link;
+    const tel = telefoneCliente(p);
+    if (!tel || p.tipo === 'balcao') return '';
+    const loja = (window.Site.config || {}).nome || 'a loja';
+    return `https://wa.me/${tel}?text=${encodeURIComponent(`Olá! Aqui é da ${loja} sobre o seu pedido ${p.numero || ''}.`)}`;
   }
   let timer = null;
 
@@ -99,7 +108,7 @@
       const ads = Object.entries(it.adicionais || {}).filter(([, n]) => n > 0).map(([id, n]) => { const a = u.adicional(id); return a ? `${n > 1 ? n + 'x ' : ''}${a.nome}` : ''; }).filter(Boolean);
       return `<li><b>${it.qtd}x</b> ${u.escapar(it.nome)}${ads.length ? `<small>+ ${u.escapar(ads.join(', '))}</small>` : ''}${it.obs ? `<small>Obs.: ${u.escapar(it.obs)}</small>` : ''}</li>`;
     }).join('');
-    const tel = String(p.telefone || '').replace(/\D/g, '');
+    const waCliente = linkWhatsCartao(p);
     const tag = p.tipo === 'balcao' ? ['balcao', 'Balcão'] : p.tipo === 'retirada' ? ['retirada', 'Retirada'] : ['entrega', 'Entrega'];
     return `
       <article class="pn-pedido pn-pedido--${u.escapar(p.status)}${atrasado ? ' is-atrasado' : ''}" data-pn-id="${u.escapar(p.id)}">
@@ -121,7 +130,7 @@
           ${prox ? `<button class="botao botao--pequeno" type="button" data-pn-mudar="${prox}">${u.escapar(acao)}</button>` : `<span class="pn-pedido__status">${u.escapar(etapa.nome)}</span>`}
           ${ATIVOS.includes(p.status) ? '<button class="pn-mini" type="button" data-pn-editar>Editar itens</button>' : ''}
           ${!pago(p) && p.status !== 'cancelado' ? '<button class="pn-mini" type="button" data-pn-receber>Receber</button>' : ''}
-          ${tel ? `<a class="pn-mini" href="https://wa.me/55${tel.replace(/^55/, '')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${waCliente ? `<a class="pn-mini pn-mini--whats" href="${waCliente}" target="_blank" rel="noopener">Avisar no WhatsApp</a>` : ''}
           <button class="pn-mini" type="button" data-pn-imprimir>Imprimir</button>
           ${ATIVOS.includes(p.status) ? '<button class="pn-mini pn-mini--perigo" type="button" data-pn-mudar="cancelado">Cancelar</button>' : ''}
           ${p.status === 'cancelado' || p.status === 'concluido' ? '<button class="pn-mini" type="button" data-pn-mudar="novo">Reabrir</button>' : ''}
@@ -182,24 +191,18 @@
         if (!pag) return;
         if (pag.pago && !(await salvarPagamento(p, pag))) return;
       }
+      // Abre a aba do WhatsApp já no clique (se abrir depois, o navegador bloqueia) com a mensagem pronta
       const aviso = linkAviso(p, status);
-      // WhatsApp da loja conectado (Evolution): o servidor manda a mensagem sozinho.
-      // Senão, a aba do WhatsApp abre já no clique (o navegador bloqueia se abrir depois) com a mensagem pronta.
-      const automatico = !!(aviso && P.whats && P.whats.conectado);
-      const janela = aviso && !automatico ? window.open('', '_blank') : null;
+      const janela = aviso ? window.open('', '_blank') : null;
       mudar.disabled = true;
       try {
-        const r = await P.api('status', { id: card.dataset.pnId, status, aviso: aviso ? mensagemCliente(p, status) : '' });
+        await P.api('status', { id: card.dataset.pnId, status });
         if (p) p.status = status;
         render();
         const etapa = `Pedido ${p ? p.numero : ''}: ${ETAPAS[status].nome}`;
-        if (automatico && r.whats === 'enviado') {
-          P.avisar(`${etapa}. Cliente avisado no WhatsApp ✅`);
-        } else if (automatico) {
-          P.avisarComLink(`${etapa}. Não consegui avisar o cliente automaticamente.`, 'Abrir WhatsApp', aviso);
-        } else if (aviso) {
+        if (aviso) {
           if (janela && !janela.closed) janela.location.href = aviso;
-          else window.location.href = aviso; // navegador bloqueou a aba nova: abre o WhatsApp aqui mesmo
+          else window.location.href = aviso; // o navegador bloqueou a aba nova: abre o WhatsApp aqui mesmo
           P.avisar(`${etapa}. Toque em Enviar no WhatsApp para avisar o cliente.`);
         } else {
           P.avisar(etapa);
@@ -232,52 +235,46 @@
     } catch (err) { P.avisar('Não foi possível registrar o pagamento: ' + err.message); return false; }
   }
 
-  /* ---------- Som de pedido novo ---------- */
-  let audio = null;
-  function tocar() {
-    if (!som) return;
+  /* ---------- Som de pedido novo (sempre ligado) ---------- */
+  let somEl = null;
+  let ctx = null;
+  function beep() {
     try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       [0, 0.18, 0.36].forEach((t, i) => {
-        const o = audio.createOscillator(), g = audio.createGain();
+        const o = ctx.createOscillator(), g = ctx.createGain();
         o.frequency.value = i === 2 ? 1046 : 784;
-        g.gain.setValueAtTime(0.0001, audio.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.25, audio.currentTime + t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.16);
-        o.connect(g).connect(audio.destination);
-        o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.18);
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.16);
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.18);
       });
     } catch (e) { /* sem áudio */ }
   }
-  function atualizarSom() {
-    const b = P.el('[data-pn-som]');
-    b.textContent = som ? 'Som ligado' : 'Som desligado';
-    b.setAttribute('aria-pressed', String(som));
+  function tocar() {
+    try {
+      if (!somEl) { somEl = new Audio('assets/audio/novo-pedido.mp3'); somEl.preload = 'auto'; }
+      somEl.currentTime = 0;
+      somEl.volume = 1;
+      const pr = somEl.play();
+      if (pr && pr.catch) pr.catch(() => beep());
+    } catch (e) { beep(); }
   }
-  function atualizarAvisar() {
-    const b = P.el('[data-pn-avisar]');
-    if (!b) return;
-    b.textContent = avisar ? 'Avisar cliente: sim' : 'Avisar cliente: não';
-    b.setAttribute('aria-pressed', String(avisar));
+  // Libera o som no primeiro clique (os navegadores só tocam áudio depois de uma interação)
+  function liberarSom() {
+    try {
+      if (!somEl) { somEl = new Audio('assets/audio/novo-pedido.mp3'); somEl.preload = 'auto'; }
+      somEl.volume = 0;
+      const pr = somEl.play();
+      if (pr && pr.then) pr.then(() => { somEl.pause(); somEl.currentTime = 0; somEl.volume = 1; }).catch(() => {});
+    } catch (e) { /* ignora */ }
+    document.removeEventListener('click', liberarSom);
   }
-  const botaoAvisar = P.el('[data-pn-avisar]');
-  if (botaoAvisar) botaoAvisar.addEventListener('click', () => {
-    avisar = !avisar;
-    localStorage.setItem('bodes-loja-avisar', avisar ? 'sim' : 'nao');
-    atualizarAvisar();
-    P.avisar(avisar ? 'O cliente será avisado no WhatsApp a cada etapa.' : 'Avisos ao cliente desligados.');
-  });
-  P.el('[data-pn-som]').addEventListener('click', () => {
-    som = !som;
-    localStorage.setItem('bodes-loja-som', som ? 'sim' : 'nao');
-    atualizarSom();
-    if (som) tocar();
-  });
+  document.addEventListener('click', liberarSom);
 
   // Os pedidos atualizam sempre (mesmo em outra aba do painel), para o aviso tocar
   P.aoEntrar.push(() => {
-    atualizarSom();
-    atualizarAvisar();
     carregar();
     clearInterval(timer);
     timer = setInterval(carregar, INTERVALO);
