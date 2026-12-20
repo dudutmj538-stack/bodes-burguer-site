@@ -234,6 +234,17 @@ async function tratarLoja(rota, d) {
   if (!logado) return erro(401, 'Entre com a senha da loja');
 
   switch (rota) {
+    case 'trocar-senha': {
+      const atual = String(d.senhaAtual || '');
+      const nova = String(d.senhaNova || '');
+      if (nova.length < 6) return erro(400, 'A nova senha precisa de pelo menos 6 caracteres');
+      if (loja.senha && loja.senha !== hashSenha('loja', atual)) return erro(403, 'Senha atual errada');
+      loja.senha = hashSenha('loja', nova);
+      loja.tokens = [token];
+      await db.salvarConfig(chaveLoja, JSON.stringify(loja));
+      return ok({ ok: true });
+    }
+
     case 'pedidos': return ok({ pedidos: await db.pedidosRecentes(cidade, 3) });
 
     case 'clientes': {

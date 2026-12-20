@@ -64,6 +64,7 @@
       </nav>
       <div class="pn-topo__acoes">
         <span class="pn-ao-vivo" data-pn-ao-vivo><i></i>Ao vivo</span>
+        <button class="pn-topo__botao" type="button" data-pn-trocar-senha title="Alterar a senha desta loja">Alterar senha</button>
         <button class="pn-topo__botao" type="button" data-pn-trocar-cidade title="Trocar de loja/cidade">Trocar loja</button>
         <button class="pn-topo__botao" type="button" data-pn-sair>Sair</button>
       </div>
@@ -310,5 +311,27 @@
   <script src="assets/js/painel/clientes.js"></script>
   <script src="assets/js/painel/vendas.js"></script>
   <script src="assets/js/painel/inicio.js"></script>
+  <div class="pn-senha-modal" data-senha-modal hidden>
+    <div class="pn-senha-caixa">
+      <h3>Alterar senha da loja</h3>
+      <p class="pn-senha-loja">Loja de <strong data-senha-cidade>—</strong></p>
+      <form data-senha-form>
+        <label>Senha atual
+          <input type="password" name="atual" autocomplete="current-password" required>
+        </label>
+        <label>Nova senha (mínimo 6)
+          <input type="password" name="nova" autocomplete="new-password" minlength="6" required>
+        </label>
+        <label>Repita a nova senha
+          <input type="password" name="nova2" autocomplete="new-password" minlength="6" required>
+        </label>
+        <p class="pn-senha-aviso" data-senha-aviso hidden></p>
+        <div class="pn-senha-acoes">
+          <button type="button" class="pn-topo__botao" data-senha-cancelar>Cancelar</button>
+          <button type="submit" class="pn-mini pn-mini--whats" data-senha-salvar>Salvar nova senha</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>

@@ -329,6 +329,45 @@
     P.sairLocal();
   });
 
+  /* ---------- Alterar senha ---------- */
+  function montarTrocaSenha() {
+    const modal = P.el('[data-senha-modal]');
+    if (!modal) return;
+    const form = P.el('[data-senha-form]', modal);
+    const aviso = P.el('[data-senha-aviso]', modal);
+    const mostrarAviso = (t) => { aviso.textContent = t || ''; aviso.hidden = !t; };
+    const fechar = () => { modal.hidden = true; form.reset(); mostrarAviso(''); };
+    const abrir = () => {
+      const rot = window.Site.rotuloCidade || {};
+      const nome = rot[P.cidade] || P.cidade || '';
+      const alvo = P.el('[data-senha-cidade]', modal); if (alvo) alvo.textContent = nome;
+      form.reset(); mostrarAviso(''); modal.hidden = false;
+      const primeiro = P.el('input[name=atual]', modal); if (primeiro) primeiro.focus();
+    };
+    const botao = P.el('[data-pn-trocar-senha]');
+    if (botao) botao.addEventListener('click', abrir);
+    P.el('[data-senha-cancelar]', modal).addEventListener('click', fechar);
+    modal.addEventListener('click', (e) => { if (e.target === modal) fechar(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const atual = form.atual.value;
+      const nova = form.nova.value;
+      const nova2 = form.nova2.value;
+      if (nova.length < 6) { mostrarAviso('A nova senha precisa de pelo menos 6 caracteres.'); return; }
+      if (nova !== nova2) { mostrarAviso('As duas novas senhas não são iguais.'); return; }
+      const btn = P.el('[data-senha-salvar]', modal); btn.disabled = true;
+      try {
+        await P.api('trocar-senha', { senhaAtual: atual, senhaNova: nova });
+        fechar();
+        P.avisar('Senha alterada com sucesso.');
+      } catch (err) {
+        mostrarAviso((err.status === 403 || err.status === 401) ? 'A senha atual está errada.' : (err.message || 'Não deu para alterar a senha.'));
+      } finally { btn.disabled = false; }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTrocaSenha);
+  else montarTrocaSenha();
+
   P.abrirPainel = function () {
     P.el('[data-pn-entrar]').hidden = true;
     P.el('[data-pn-app]').hidden = false;
