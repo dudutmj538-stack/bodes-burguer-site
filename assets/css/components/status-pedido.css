@@ -1,0 +1,102 @@
+/* ==========================================================
+   Acompanhamento do status do pedido (site do cliente)
+   ========================================================== */
+
+/* ---------- Rastreador na tela de confirmação ---------- */
+.statusp {
+  margin-top: 18px; padding: 18px 16px 16px;
+  border-radius: var(--raio-md, 16px);
+  background: rgba(245, 239, 227, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(245, 239, 227, 0.08);
+}
+.statusp__titulo {
+  font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--amarelo, #f2c511); text-align: center; margin-bottom: 18px;
+}
+.statusp__passos {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  position: relative; padding: 0 2px; margin: 0; list-style: none;
+}
+.statusp__passo {
+  position: relative; flex: 1 1 0; display: flex; flex-direction: column;
+  align-items: center; gap: 8px; text-align: center; min-width: 0;
+}
+/* linha de ligação entre as bolinhas */
+.statusp__passo:not(:first-child)::before {
+  content: ''; position: absolute; top: 16px; left: -50%; width: 100%; height: 3px;
+  background: rgba(245, 239, 227, 0.14); border-radius: 2px; z-index: 0;
+  transition: background .4s ease;
+}
+.statusp__passo.is-feito:not(:first-child)::before,
+.statusp__passo.is-ativo:not(:first-child)::before { background: var(--amarelo, #f2c511); }
+
+.statusp__ponto {
+  position: relative; z-index: 1; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .95rem;
+  background: var(--fundo-3, #1c2431); color: var(--cinza, #8b93a1);
+  box-shadow: inset 0 0 0 2px rgba(245, 239, 227, 0.12);
+  transition: background .35s ease, color .35s ease, box-shadow .35s ease, transform .35s ease;
+}
+.statusp__ponto svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; }
+.statusp__passo.is-feito .statusp__ponto {
+  background: var(--amarelo, #f2c511); color: #14100a; box-shadow: none;
+}
+.statusp__passo.is-ativo .statusp__ponto {
+  background: var(--amarelo, #f2c511); color: #14100a; box-shadow: 0 0 0 5px rgba(242, 197, 17, .18);
+  animation: statusp-pulso 1.6s ease-in-out infinite;
+}
+.statusp__nome {
+  font-size: .72rem; line-height: 1.2; font-weight: 600;
+  color: var(--cinza, #8b93a1); max-width: 10ch;
+}
+.statusp__passo.is-feito .statusp__nome,
+.statusp__passo.is-ativo .statusp__nome { color: var(--creme, #f5efe3); }
+.statusp__passos.is-cancelado .statusp__ponto { background: var(--fundo-3); color: var(--cinza); box-shadow: inset 0 0 0 2px rgba(210,66,46,.4); animation: none; }
+
+.statusp__dica {
+  margin-top: 16px; text-align: center; font-size: .9rem; line-height: 1.45;
+  color: var(--creme, #f5efe3);
+}
+
+@keyframes statusp-pulso {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(242, 197, 17, .22); }
+  50%      { box-shadow: 0 0 0 9px rgba(242, 197, 17, 0); }
+}
+
+/* ---------- Pílula flutuante (acompanhar ao voltar ao site) ---------- */
+.statusp-pilula {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 1400; display: flex; align-items: center; gap: 12px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 12px 40px 12px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1a2230, #121823);
+  box-shadow: 0 20px 45px -18px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(245, 239, 227, .1);
+  color: var(--creme, #f5efe3);
+  animation: statusp-surgir .45s cubic-bezier(.2, .9, .25, 1) both;
+}
+.statusp-pilula__bolha {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--amarelo, #f2c511); color: #14100a;
+  box-shadow: 0 0 0 4px rgba(242, 197, 17, .16);
+  animation: statusp-pulso 1.8s ease-in-out infinite;
+}
+.statusp-pilula__bolha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; }
+.statusp-pilula__texto { display: grid; gap: 2px; line-height: 1.15; min-width: 0; }
+.statusp-pilula__texto strong { font-size: .98rem; font-weight: 700; }
+.statusp-pilula__texto small { font-size: .74rem; color: var(--cinza, #9aa6b2); }
+.statusp-pilula__fechar {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  width: 26px; height: 26px; border-radius: 50%; font-size: 1.2rem; line-height: 1;
+  color: var(--cinza, #9aa6b2); background: rgba(245, 239, 227, .06);
+}
+.statusp-pilula__fechar:hover { color: var(--creme); background: rgba(245, 239, 227, .12); }
+.statusp-pilula.is-fim .statusp-pilula__bolha { background: #4ade80; animation: none; box-shadow: 0 0 0 4px rgba(74, 222, 128, .16); }
+.statusp-pilula.is-cancelado .statusp-pilula__bolha { background: var(--vermelho, #d2422e); color: #fff; animation: none; box-shadow: 0 0 0 4px rgba(210, 66, 46, .18); }
+
+@keyframes statusp-surgir { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .statusp__passo.is-ativo .statusp__ponto, .statusp-pilula__bolha, .statusp-pilula { animation: none; }
+}

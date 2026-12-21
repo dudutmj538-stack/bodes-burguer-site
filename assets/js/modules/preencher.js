@@ -46,6 +46,24 @@
       }));
     });
 
+    // Horário na seção "Onde estamos" (por cidade)
+    document.querySelectorAll('[data-horarios-local]').forEach((box) => {
+      const lista = Site.config.horarios || [];
+      box.replaceChildren(...lista.map((h, i) => {
+        const linha = document.createElement('div');
+        linha.className = 'local__horario';
+        const dias = document.createElement('span');
+        dias.className = 'local__horario-dias';
+        dias.textContent = h.dias;
+        const horas = document.createElement('span');
+        horas.className = 'local__horario-horas';
+        if (/fechado/i.test(h.horas)) horas.classList.add('is-fechado');
+        horas.textContent = h.horas;
+        linha.append(dias, horas);
+        return linha;
+      }));
+    });
+
     // Nome da cidade atual (no cabeçalho)
     document.querySelectorAll('[data-cidade-nome]').forEach((el) => {
       el.textContent = Site.rotuloCidade ? Site.rotuloCidade[Site.cidadeAtual] : (Site.config.cidade || '');

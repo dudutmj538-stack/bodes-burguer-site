@@ -199,7 +199,16 @@ async function tratarApi(rota, d) {
       const cidade = cidadeValida(d.pedido.cidade) || 'bm';
       const p = { ...d.pedido, cidade, id: novoId(), status: 'novo', recebidoEm: agora() };
       await db.salvarPedido(p);
-      return ok({ ok: true });
+      return ok({ ok: true, id: p.id });
+    }
+    // Status do pedido para o cliente acompanhar no site (sem login, só leitura)
+    case 'pedido-status': {
+      const cidade = cidadeValida(d.cidade);
+      const id = String(d.id || '');
+      if (!cidade || !id) return erro(400, 'Faltam dados');
+      const p = await db.pedido(id);
+      if (!p || p.cidade !== cidade) return ok({ status: null });
+      return ok({ status: p.status || 'novo', tipo: p.tipo || '', numero: p.numero || '' });
     }
   }
   return erro(404, 'Rota desconhecida');

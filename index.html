@@ -9,6 +9,9 @@
   <link rel="icon" href="assets/img/marca/logo.png">
   <script>
     document.documentElement.classList.add('js');
+    // Ao recarregar, começa do topo: evita a animação do hero aparecer "no meio" (bug visual)
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    try { window.scrollTo(0, 0); } catch (e) {}
     // Ativa o layout com animação de rolagem antes de desenhar, evitando salto
     if (matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('pin-ok');
   </script>
@@ -26,6 +29,7 @@
   <link rel="stylesheet" href="assets/css/components/cidades.css">
   <link rel="stylesheet" href="assets/css/components/revelar.css">
   <link rel="stylesheet" href="assets/css/components/pedido.css">
+  <link rel="stylesheet" href="assets/css/components/status-pedido.css">
   <link rel="stylesheet" href="assets/css/components/checkout.css">
   <link rel="stylesheet" href="assets/css/components/conta.css">
   <link rel="stylesheet" href="assets/css/components/apresentacao.css">
@@ -234,7 +238,7 @@
         <div class="local__info">
           <div>
             <span class="rotulo" data-revelar="surgir">Onde estamos</span>
-            <h2 class="titulo-secao" id="local-titulo" data-revelar-texto>Bode's Burguer, <em>Barra Mansa</em></h2>
+            <h2 class="titulo-secao" id="local-titulo" data-revelar-texto>Bode's Burguer, <em data-config="cidade">Barra Mansa</em></h2>
           </div>
           <div class="local__blocos">
             <div class="local__bloco" data-revelar="subir">
@@ -243,8 +247,7 @@
             </div>
             <div class="local__bloco" data-revelar="subir" data-atraso="1">
               <h3>Horário</h3>
-              <p class="destaque-numero">18h às 23h</p>
-              <p>Todos os dias</p>
+              <div class="local__horarios" data-horarios-local></div>
             </div>
             <div class="local__bloco" data-revelar="subir" data-atraso="2">
               <h3>Entrega e retirada</h3>
@@ -442,9 +445,17 @@
           <div class="pronto__ticket">
             <span class="pronto__icone"><svg aria-hidden="true"><use href="#i-ok"/></svg></span>
             <p class="pronto__numero" data-pronto-numero></p>
-            <h3 class="pronto__titulo">Pedido pronto!</h3>
+            <h3 class="pronto__titulo">Pedido aceito!</h3>
             <p class="pronto__texto" data-pronto-texto></p>
           </div>
+
+          <!-- Acompanhamento do status ao vivo (atualiza conforme a loja avança no painel) -->
+          <div class="statusp" data-status-pedido hidden>
+            <p class="statusp__titulo">Acompanhe seu pedido</p>
+            <ol class="statusp__passos" data-status-passos></ol>
+            <p class="statusp__dica" data-status-dica></p>
+          </div>
+
           <p class="pronto__salvo" data-pronto-salvo hidden>Pedido salvo na sua conta.</p>
           <a class="botao botao--largo" href="#" target="_blank" rel="noopener" data-link-whats>Enviar no WhatsApp <svg class="botao__seta" aria-hidden="true"><use href="#i-seta"/></svg></a>
           <button class="botao botao--contorno botao--largo" type="button" data-novo-pedido>Começar novo pedido</button>
@@ -502,6 +513,17 @@
   <script src="assets/js/modules/preparo.js" defer></script>
   <script src="assets/js/modules/palco.js" defer></script>
   <script src="assets/js/modules/apresentacao.js" defer></script>
+  <script src="assets/js/modules/status-pedido.js" defer></script>
   <script src="assets/js/main.js" defer></script>
+
+  <!-- Pílula flutuante: status do pedido em andamento (aparece no site ao voltar) -->
+  <div class="statusp-pilula" data-status-pilula hidden>
+    <button class="statusp-pilula__fechar" type="button" data-status-pilula-fechar aria-label="Fechar">&times;</button>
+    <span class="statusp-pilula__bolha" data-status-pilula-bolha><svg aria-hidden="true"><use href="#i-ok"/></svg></span>
+    <span class="statusp-pilula__texto">
+      <strong data-status-pilula-fase>Pedido aceito</strong>
+      <small data-status-pilula-num></small>
+    </span>
+  </div>
 </body>
 </html>

@@ -6,7 +6,7 @@
  */
 (function () {
   const Site = window.Site || {};
-  const ordem = ['preencher', 'rolagem', 'nav', 'destaque', 'cardapioUI', 'conta', 'pedido', 'apresentacao', 'preparo', 'revelar'];
+  const ordem = ['preencher', 'rolagem', 'nav', 'destaque', 'cardapioUI', 'conta', 'pedido', 'apresentacao', 'preparo', 'revelar', 'statusPedido'];
 
   function iniciarModulos() {
     ordem.forEach((nome) => {
@@ -15,7 +15,7 @@
         try { modulo.iniciar(); } catch (erro) { console.error('Falha ao iniciar ' + nome, erro); }
       }
     });
-    if (window.ScrollTrigger) window.addEventListener('load', () => window.ScrollTrigger.refresh());
+    if (window.ScrollTrigger) window.addEventListener('load', () => { try { window.scrollTo(0, 0); } catch (e) {} window.ScrollTrigger.refresh(); });
   }
 
   // Carrega as mudanças do cardápio da cidade (não trava o site se falhar)

@@ -463,8 +463,15 @@
       subtotal: subtotal(), taxa: d.taxa, embalagemValor: d.embalagem ? Site.cardapio.embalagem.preco : 0,
       itens: itens.map((i) => ({ id: i.id, qtd: i.qtd, adicionais: i.adicionais, obs: i.obs, nome: u.produto(i.id).nome, unitario: precoUnitario(i), valor: precoUnitario(i) * i.qtd }))
     };
-    // Todo pedido fica registrado no sistema da loja (aparece no painel)
-    if (Site.conta) Site.conta.registrarNaLoja(registro);
+    // Todo pedido fica registrado no sistema da loja (aparece no painel).
+    // Ao salvar, o servidor devolve o id -> começa o acompanhamento do status ao vivo.
+    if (Site.conta) {
+      Promise.resolve(Site.conta.registrarNaLoja(registro)).then((resp) => {
+        if (resp && resp.id && Site.statusPedido) {
+          Site.statusPedido.acompanhar({ id: resp.id, cidade: registro.cidade, numero: registro.numero, tipo: registro.tipo, status: 'novo' }, true);
+        }
+      }).catch(() => {});
+    }
     // Conta (opcional): guarda o endereço e o pedido no histórico
     let salvo = false;
     if (Site.conta && Site.conta.atual()) {
