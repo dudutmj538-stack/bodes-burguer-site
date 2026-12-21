@@ -13,7 +13,12 @@
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     try { window.scrollTo(0, 0); } catch (e) {}
     // Ativa o layout com animação de rolagem antes de desenhar, evitando salto
-    if (matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('pin-ok');
+    if (matchMedia('(min-width: 960px) and (prefers-reduced-motion: no-preference)').matches) {
+      document.documentElement.classList.add('pin-ok');
+      // Rede de segurança: se o GSAP demorar/falhar, revela a cena mesmo assim
+      addEventListener('load', function () { document.documentElement.classList.add('hero-pronto'); });
+      setTimeout(function () { document.documentElement.classList.add('hero-pronto'); }, 1500);
+    }
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">

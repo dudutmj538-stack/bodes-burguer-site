@@ -185,6 +185,8 @@
         aplicar();
       }
 
+      // Animação montada e posição inicial aplicada (immediateRender): já pode revelar a cena.
+      document.documentElement.classList.add('hero-pronto');
       return () => document.documentElement.classList.remove('pin-ok');
     });
 

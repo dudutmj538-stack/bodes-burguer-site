@@ -43,7 +43,7 @@ body.sem-cidade { overflow: hidden; }
 .cidade-gatilho {
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
   padding: 8px 12px; border-radius: 999px; border: 0;
-  background: rgba(255,255,255,.08); color: var(--tinta, #f3eee6);
+  background: rgba(255,255,255,.12); color: var(--creme, #f5efe3);
   font: inherit; font-size: .9rem; font-weight: 600; white-space: nowrap;
 }
 .cidade-gatilho svg { color: var(--amarelo, #f2c230); flex: none; }
