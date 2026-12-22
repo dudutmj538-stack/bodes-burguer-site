@@ -17,7 +17,13 @@
     const video = document.querySelector('[data-preparo-video]');
     if (video) {
       if (Site.util.reduzirMovimento()) { video.removeAttribute('autoplay'); video.pause(); }
-      else new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }).observe(video);
+      else new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) {
+          // Carrega o vídeo só quando a seção chega perto (economiza dados no mobile)
+          if (video.preload === 'none') { video.preload = 'auto'; video.load(); }
+          video.play().catch(() => {});
+        } else { video.pause(); }
+      }, { rootMargin: '300px 0px' }).observe(video);
     }
 
     const mm = gsap.matchMedia();
