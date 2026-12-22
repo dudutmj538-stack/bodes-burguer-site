@@ -71,6 +71,10 @@
 .destaque__foto.com-camadas .destaque__camadas { display: grid; }
 .destaque__foto.com-camadas .destaque__foto-moldura,
 .destaque__foto.com-camadas .destaque__foto-selo { opacity: 0; visibility: hidden; }
+/* Evita o flash da foto antiga do lanche no carregamento (sobretudo no mobile):
+   a foto estática fica oculta até decidirmos que ela é mesmo o que vai aparecer. */
+.js [data-destaque-foto] .destaque__foto-moldura { opacity: 0; }
+.js [data-destaque-foto].foto-estatica .destaque__foto-moldura { opacity: 1; transition: opacity .3s ease; }
 /* Setas saindo para a esquerda com o nome de cada ingrediente */
 .destaque__camadas .rx-esteira { display: none; }
 @media (min-width: 900px) { .destaque__camadas .rx-marcador__rotulo { font-size: 1.05rem; max-width: none; white-space: nowrap; } }

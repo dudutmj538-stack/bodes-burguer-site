@@ -241,6 +241,9 @@
     montarFicha(secao.querySelector('[data-destaque-ficha]'), p);
     let palco = null;
     try { palco = await montarCamadas(secao, p); } catch (e) { console.error('Camadas do destaque', e); }
+    // Sem lanche em camadas: usa a foto estática (revela a moldura, que ficava oculta para não "piscar")
+    const fotoEl = secao.querySelector('[data-destaque-foto]');
+    if (fotoEl) { if (palco) fotoEl.classList.remove('foto-estatica'); else { fotoEl.classList.remove('com-camadas'); fotoEl.classList.add('foto-estatica'); } }
     animar(secao, palco);
     if (window.ScrollTrigger) { window.ScrollTrigger.sort(); window.ScrollTrigger.refresh(); }
 
